@@ -16,6 +16,7 @@ import struct
 import threading
 import time
 
+from core.profile_files import ProfileFiles
 from core.session_files import SessionStore
 
 try:
@@ -108,7 +109,8 @@ def check_conn(c):
     t = c.get('transport', 'rtu')
     if t not in TRANSPORTS:
         raise ModbusError(f'Unknown transport: {t}')
-    out = {'transport': t, 'timeout': _int(c.get('timeout', 300), 20, 10000, 'Timeout (ms)')}
+    out = {'transport': t, 'timeout': _int(c.get('timeout', 300), 20, 10000, 'Timeout (ms)'),
+           'gap': _int(c.get('gap', 0) or 0, 0, 5000, 'Pause between requests (ms)')}
     if t == 'rtu':
         port = str(c.get('port') or '')
         if not _PORT.match(port):
@@ -145,6 +147,7 @@ class Link:
         self.dev = None
         self.tid = 0
         self.lock = None
+        self.quiet_until = 0.0   # RTU: no new frame before the silent interval (t3.5) after the last one has passed
 
     def __enter__(self):
         c = self.c
@@ -197,6 +200,9 @@ class Link:
     def _send(self, data):
         self.log.append(('tx', data))
         if self.c['transport'] == 'rtu':
+            wait = self.quiet_until - time.monotonic()
+            if wait > 0:
+                time.sleep(wait)
             self.dev.reset_input_buffer()
             self.dev.write(data)
             self.dev.flush()
@@ -250,6 +256,14 @@ class Link:
         return 6
 
     def transact(self, unit, pdu):
+        try:
+            return self._transact(unit, pdu)
+        finally:
+            if self.c['transport'] == 'rtu':     # silent interval of 3.5 characters (at least 2 ms) before the next frame
+                bits = 1 + self.c['bytesize'] + (0 if self.c['parity'] == 'N' else 1) + self.c['stopbits']
+                self.quiet_until = time.monotonic() + max(3.5 * bits / self.c['baud'], 0.002) + 0.001
+
+    def _transact(self, unit, pdu):
         fn = pdu[0]
         deadline = time.monotonic() + self.timeout
         if self.rtu:
@@ -384,6 +398,11 @@ def run(conn, ops, gap_ms=0):
         except ModbusError as e:
             checked.append({'error': str(e)})
     results = []
+    try:
+        gap_ms = max(float(gap_ms or 0), conn.get('gap', 0))
+    except (TypeError, ValueError):
+        gap_ms = conn.get('gap', 0)
+    gap_ms = max(0, min(5000, gap_ms))                # the profile's pause or the caller's, whichever is longer
     with Link(conn) as link:
         for i, op in enumerate(checked):
             if 'error' in op:
@@ -465,7 +484,7 @@ def check_profiles(data):
         names.add(name)
         c = p.get('conn') if isinstance(p.get('conn'), dict) else {}
         conn = {k: _s(c.get(k), 120) for k in ('transport', 'port', 'baud', 'parity', 'bytesize', 'stopbits', 'host',
-                                                'netport', 'timeout') if c.get(k) is not None}
+                                                'netport', 'timeout', 'gap') if c.get(k) is not None}
         macros = p.get('macros') if isinstance(p.get('macros'), list) else []
         if len(macros) > MAX_MACROS:
             raise ModbusError(f'At most {MAX_MACROS} macros per profile')
@@ -489,9 +508,109 @@ def check_profiles(data):
             period = max(50, min(3600000, int(p.get('period') or 1000)))
         except (TypeError, ValueError):
             period = 1000
-        out.append({'name': name, 'conn': conn, 'macros': ms, 'period': period, 'note': _s(p.get('note'), 20000)})
+        out.append({'name': name, 'conn': conn, 'macros': ms, 'period': period, 'note': _s(p.get('note'), 20000),
+                    'panel': _check_widgets(p.get('panel'))})
     current = _s((data or {}).get('current'), 60)
     return {'profiles': out, 'current': current if current in names else (out[0]['name'] if out else '')}
+
+
+# ── Widget panel: widgets are stored in the profile (``panel``); static/js/modbus_panel.js ──
+
+PANEL_KINDS = {'reg': ('meter', 'slider'), 'coil': ('led', 'switch')}
+PANEL_FORMATS = ('u16', 's16', 'u32', 's32', 'f32', 'u32sw', 's32sw', 'f32sw')
+MAX_WIDGETS = 100
+
+
+def _flt(v, default, lo=-1e12, hi=1e12):
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return default
+    return default if f != f or not lo <= f <= hi else f
+
+
+def _wint(v, default, lo, hi):
+    try:
+        return max(lo, min(hi, int(v)))
+    except (TypeError, ValueError):
+        return default
+
+
+def _opt(v):
+    """Optional number: empty / junk -> None."""
+    return None if v is None or v == '' else _flt(v, None)
+
+
+def _check_widgets(widgets):
+    """Sanitised widget list of a profile (``panel``); None = no widgets."""
+    widgets = [] if widgets is None else widgets
+    if not isinstance(widgets, list) or len(widgets) > MAX_WIDGETS:
+        raise ModbusError(f'At most {MAX_WIDGETS} widgets')
+    out, ids = [], set()
+    for w in widgets:
+        if not isinstance(w, dict):
+            raise ModbusError('Bad widget')
+        tab = w.get('tab') if w.get('tab') in PANEL_KINDS else 'reg'
+        kind = w.get('kind') if w.get('kind') in PANEL_KINDS[tab] else PANEL_KINDS[tab][0]
+        wid = re.sub(r'[^\w-]', '', _s(w.get('id'), 24)) or f'w{len(out) + 1}'
+        if wid in ids:
+            raise ModbusError(f'Duplicate widget id: {wid}')
+        ids.add(wid)
+        fmt = w.get('fmt') if w.get('fmt') in PANEL_FORMATS else 'u16'
+        lo, hi = _flt(w.get('min'), 0), _flt(w.get('max'), 100)
+        if hi <= lo:
+            hi = lo + 1
+        fn = _wint(w.get('fn'), 3, 1, 4)
+        if kind == 'meter' and fn not in (3, 4):
+            fn = 3
+        elif kind == 'led' and fn not in (1, 2):
+            fn = 1
+        elif kind == 'slider':
+            fn = 3
+        elif kind == 'switch':
+            fn = 1
+        out.append({'id': wid, 'tab': tab, 'kind': kind, 'name': _s(w.get('name'), 40), 'unit': _wint(w.get('unit'), 1, 0, 255),
+                    'fn': fn, 'addr': _wint(w.get('addr'), 0, 0, 65535), 'fmt': fmt,
+                    'scale': _flt(w.get('scale'), 1.0) or 1.0, 'dec': _wint(w.get('dec'), -1, -1, 6), 'utext': _s(w.get('utext'), 8),
+                    'offset': _flt(w.get('offset'), 0.0), 'alo': _opt(w.get('alo')), 'ahi': _opt(w.get('ahi')),
+                    'size': _wint(w.get('size'), 1, 1, 2), 'min': lo, 'max': hi, 'period': _wint(w.get('period'), 1000, 50, 3600000), 'readback': bool(w.get('readback', True))})
+    return out
+
+
+def migrate_legacy_panel(saved, legacy):
+    """Widgets once kept in config ``modbus_panel`` (one list, later named sets) now live in the profile they used:
+    returns the new ``modbus`` config, or None when there is nothing to move."""
+    if not isinstance(legacy, dict) or not isinstance(saved, dict) or not saved.get('profiles'):
+        return None
+    sets = legacy.get('sets')
+    if sets is None:
+        sets = [{'profile': legacy.get('profile'), 'widgets': legacy.get('widgets')}]
+    profiles = check_profiles(saved)
+    by_name = {p['name']: p for p in profiles['profiles']}
+    moved = False
+    for st in sets if isinstance(sets, list) else []:
+        if not isinstance(st, dict):
+            continue
+        target = by_name.get(st.get('profile')) or by_name.get(profiles['current']) or profiles['profiles'][0]
+        try:
+            widgets = _check_widgets(st.get('widgets'))
+        except ModbusError:
+            continue
+        if widgets and not target['panel']:
+            target['panel'] = widgets
+            moved = True
+    return profiles if moved else None
+
+
+# ── Profile files (config.modbus_profiles_dir(): one JSON per profile, tracked in the repository) ──
+
+def _profiles_dir():
+    from core import config
+    return config.modbus_profiles_dir()
+
+
+PROFILE_FILES = ProfileFiles(_profiles_dir, 'modbus', check_profiles, ModbusError)
+load_profiles, save_profiles = PROFILE_FILES.load, PROFILE_FILES.save
 
 
 # ── Sessions (config.modbus_sessions_dir()/<slug>.json, core/session_files.py) ────

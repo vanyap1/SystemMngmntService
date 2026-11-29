@@ -1,0 +1,75 @@
+{
+ "conn": {
+  "baud": "19200",
+  "bytesize": "8",
+  "host": "",
+  "netport": "502",
+  "parity": "N",
+  "port": "/dev/ttyUSB0",
+  "stopbits": "1",
+  "timeout": "300",
+  "transport": "rtu"
+ },
+ "macros": [
+  {
+   "addr": "0",
+   "auto": false,
+   "count": "10",
+   "cycle": false,
+   "fmt": "u16",
+   "fn": "3",
+   "name": "Holding 0…9",
+   "note": "",
+   "unit": "1",
+   "values": ""
+  }
+ ],
+ "name": "MUST_PV18_3224",
+ "note": "",
+ "order": 3,
+ "panel": [
+  {
+   "addr": 25205,
+   "ahi": null,
+   "alo": null,
+   "dec": 1,
+   "fmt": "u16",
+   "fn": 3,
+   "id": "wmx1wcvjzip",
+   "kind": "meter",
+   "max": 100.0,
+   "min": 0.0,
+   "name": "Bat V(inv)",
+   "offset": 0.0,
+   "period": 1000,
+   "readback": true,
+   "scale": 0.1,
+   "size": 1,
+   "tab": "reg",
+   "unit": 4,
+   "utext": "V"
+  },
+  {
+   "addr": 20102,
+   "ahi": null,
+   "alo": null,
+   "dec": 1,
+   "fmt": "u16",
+   "fn": 3,
+   "id": "wmx1wcvjzipgx",
+   "kind": "meter",
+   "max": 100.0,
+   "min": 0.0,
+   "name": "Bat V(inv) copy",
+   "offset": 0.0,
+   "period": 1000,
+   "readback": true,
+   "scale": 0.1,
+   "size": 1,
+   "tab": "reg",
+   "unit": 4,
+   "utext": "V"
+  }
+ ],
+ "period": 1000
+}

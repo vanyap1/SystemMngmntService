@@ -1,0 +1,44 @@
+{
+ "conn": {
+  "baud": "19200",
+  "bytesize": "8",
+  "host": "",
+  "netport": "502",
+  "parity": "N",
+  "port": "/dev/ttyUSB0",
+  "stopbits": "1",
+  "timeout": "300",
+  "transport": "rtu"
+ },
+ "macros": [
+  {
+   "addr": "1",
+   "auto": true,
+   "count": "10",
+   "cycle": true,
+   "fmt": "u16",
+   "fn": "3",
+   "name": "unit 1",
+   "note": "",
+   "unit": "1",
+   "values": ""
+  },
+  {
+   "addr": "1",
+   "auto": true,
+   "count": "10",
+   "cycle": true,
+   "fmt": "u16",
+   "fn": "3",
+   "name": "unit 1 copy",
+   "note": "",
+   "unit": "1",
+   "values": ""
+  }
+ ],
+ "name": "ChargeController",
+ "note": "",
+ "order": 1,
+ "panel": [],
+ "period": 1000
+}

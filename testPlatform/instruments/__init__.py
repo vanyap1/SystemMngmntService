@@ -12,6 +12,7 @@ File = instrument (maker + model / series), class = the same name in capitals:
     from instruments.rigol_dho804 import RIGOL_DHO804        # Rigol DHO804 oscilloscope (LXI :5555)
     from instruments.owon_xdm import OWON_XDM                # OWON XDM bench multimeter (USB serial / LAN)
     from instruments.owon_oel import OWON_OEL                # OWON OEL electronic load (USB serial / LAN)
+    from instruments.controllino_mega import CONTROLLINO_MEGA  # Controllino MEGA controller: relays, I/O, PLC (Modbus TCP :502)
     from instruments.fs9922 import FS9922DMM                 # FS9922 multimeter, background reader (USB serial)
     from instruments.fs9922_bridge import FS9922DMM          # FS9922-DMM4 through the STM8 ASCII bridge
     from instruments.ads1115 import ADC                      # ADS1115 ADC on I2C (smbus2)

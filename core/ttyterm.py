@@ -15,6 +15,7 @@ import time
 import uuid
 
 from core import modbus
+from core.profile_files import ProfileFiles
 from core.session_files import SessionStore
 
 try:
@@ -495,6 +496,16 @@ def check_profiles(data):
                     'view': {k: bool(view.get(k)) for k in ('hex', 'time', 'tx', 'json', 'wrap') if k in view}})
     current = s((data or {}).get('current'), 60)
     return {'profiles': out, 'current': current if current in names else (out[0]['name'] if out else '')}
+
+
+# ── Profile files (config.tty_profiles_dir(): one JSON per profile, tracked in the repository) ──
+
+def _profiles_dir():
+    from core import config
+    return config.tty_profiles_dir()
+
+
+PROFILE_FILES = ProfileFiles(_profiles_dir, 'tty', check_profiles, TtyError)
 
 
 # ── Sessions (config.tty_sessions_dir()/<slug>.json) ───────

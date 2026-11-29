@@ -261,6 +261,20 @@ class Misc(unittest.TestCase):
         r = c.post('/api/tty/profiles', json={'profiles': [{'name': 'A'}], 'current': 'A'})
         self.assertEqual(config.get('tty')['current'], 'A')
 
+    def test_profiles_are_files(self):
+        import os
+        c = client(logged_in=True)
+        c.post('/api/tty/profiles', json={'profiles': [{'name': 'ESP 32', 'eol': 'crlf'}, {'name': 'B'}], 'current': 'B'})
+        folder = config.tty_profiles_dir()
+        self.assertEqual(sorted(os.listdir(folder)), ['B.json', 'ESP_32.json'])
+        self.assertEqual(config.get('tty'), {'current': 'B'})
+        got = c.get('/api/tty/info').get_json()
+        self.assertEqual(([p['name'] for p in got['profiles']], got['profiles'][0]['eol'], got['current']), (['ESP 32', 'B'], 'crlf', 'B'))
+        config.save_key('tty', {'profiles': [{'name': 'Old'}, {'name': 'B'}], 'current': 'Old'})      # an older config.json
+        got = c.get('/api/tty/info').get_json()
+        self.assertEqual(([p['name'] for p in got['profiles']], got['current']), (['ESP 32', 'B', 'Old'], 'Old'))
+        self.assertEqual(config.get('tty'), {'current': 'Old'})
+
 
 if __name__ == '__main__':
     unittest.main()

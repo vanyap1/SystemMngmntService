@@ -1,7 +1,8 @@
-# ModbusGsmGateway_USAGE
-# ModbusGsmGateway — функції та як користуватись
+# ModbusGsmGateway — функції та користування
 
-Прошивка fw 1.00. Розпиновка та знахідки по платі — у [HARDWARE.md](ModbusGsmGateway_HARDWARE.md).
+Прошивка fw 1.00.
+
+Сторінки: [Функції та користування](usage.md) · [Modbus](modbus.md) · [Плата й розпиновка](board.md) · AT-команди модема: [Quectel M66](../quectel-m66-at.md)
 
 ## Що вміє пристрій
 
@@ -165,7 +166,7 @@ save
 
 ## Modbus
 
-Повна інструкція — **[ModbusGsmGateway_MODBUS.md](ModbusGsmGateway_MODBUS.md)**: параметри зв'язку, карта регістрів, команди, розклад,
+Повна інструкція — **[Modbus](modbus.md)**: параметри зв'язку, карта регістрів, команди, розклад,
 шлюз через GSM, готові кадри та приклади (mbpoll, Python).
 
 Коротко:

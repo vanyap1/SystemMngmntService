@@ -1,0 +1,46 @@
+{
+ "commands": [
+  {
+   "data": "ADC:MEAS:EXT1:VOLT?1",
+   "eol": "crlf",
+   "hex": false,
+   "name": "GetVoltageCH1",
+   "period": 1000,
+   "timer": true,
+   "wait": true
+  },
+  {
+   "data": "ADC:MEAS:EXT1:VOLT?2",
+   "eol": "crlf",
+   "hex": false,
+   "name": "test",
+   "period": 1000,
+   "timer": false,
+   "wait": true
+  }
+ ],
+ "conn": {
+  "baud": "115200",
+  "bytesize": "8",
+  "host": "192.168.1.91",
+  "listen": "5006",
+  "netport": "8080",
+  "parity": "N",
+  "port": "/dev/ttyUSB0",
+  "stopbits": "1",
+  "transport": "serial"
+ },
+ "eol": "lf",
+ "name": "PSU",
+ "note": "Voltage CH1: [[ADC:MEAS:EXT1:VOLT?1]]   Output on: [[OUTP ON]]\n",
+ "order": 0,
+ "replyMs": 1000,
+ "view": {
+  "hex": false,
+  "json": true,
+  "time": true,
+  "tx": true,
+  "wrap": false
+ },
+ "wait": true
+}

@@ -96,5 +96,19 @@ class Interfaces(unittest.TestCase):
         self.assertIn('lo', names)
 
 
+class CanProfileFiles(unittest.TestCase):
+    def test_tx_lists_are_files(self):
+        import os
+        from tests.support import client, config
+        c = client(logged_in=True)
+        row = {'uid': 'r1', 'name': 'x', 'id': '123', 'data': '01 02', 'period': 100}
+        c.post('/api/can/profiles', json={'profiles': [{'name': 'Bench 1', 'tx': [row]}, {'name': 'B'}], 'current': 'B'})
+        self.assertEqual(sorted(os.listdir(config.can_profiles_dir())), ['B.json', 'Bench_1.json'])
+        self.assertEqual(config.get('can'), {'current': 'B'})
+        got = c.get('/api/can/profiles').get_json()
+        self.assertEqual(([p['name'] for p in got['profiles']], got['profiles'][0]['tx'][0]['id'], got['current']),
+                         (['Bench 1', 'B'], '123', 'B'))
+
+
 if __name__ == '__main__':
     unittest.main()

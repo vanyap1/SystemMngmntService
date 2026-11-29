@@ -123,6 +123,20 @@ class Servers(unittest.TestCase):
     def conn(self, t, timeout=300):
         return {'transport': t, 'host': '127.0.0.1', 'netport': self.servers[t].server_address[1], 'timeout': timeout}
 
+    def test_gap_between_requests(self):
+        import time as _t
+        conn = self.conn('tcp', 500)
+        ops = [{'unit': 1, 'fn': 3, 'addr': 0, 'count': 1}] * 3
+        t0 = _t.monotonic(); modbus.run(conn, ops); fast = _t.monotonic() - t0
+        t0 = _t.monotonic(); modbus.run(conn, ops, gap_ms=120); slow = _t.monotonic() - t0
+        t0 = _t.monotonic(); modbus.run(dict(conn, gap=150), ops); prof = _t.monotonic() - t0       # the profile's own pause
+        self.assertLess(fast, 0.2)
+        self.assertGreaterEqual(slow, 0.24)                    # two pauses of 120 ms between three requests
+        self.assertGreaterEqual(prof, 0.3)
+        self.assertEqual(modbus.check_conn(dict(conn, gap='80'))['gap'], 80)
+        d = modbus.check_profiles({'profiles': [{'name': 'p', 'conn': {'transport': 'rtu', 'port': '/dev/ttyUSB0', 'gap': '120'}}]})
+        self.assertEqual(d['profiles'][0]['conn']['gap'], '120')
+
     def test_read_write_exception_timeout_on_every_transport(self):
         for t in self.servers:
             with self.subTest(transport=t):
@@ -246,6 +260,84 @@ class Validation(unittest.TestCase):
         self.assertNotIn('period', d['profiles'][0]['macros'][1])
         with self.assertRaises(modbus.ModbusError):
             modbus.check_profiles({'profiles': [{'name': 'a'}, {'name': 'a'}]})
+
+    def test_panel_sanitised(self):
+        d = modbus.check_profiles({'profiles': [{'name': 'P', 'panel': [
+            {'id': 'a b!', 'tab': 'reg', 'kind': 'slider', 'name': 'x' * 99, 'unit': 999, 'fn': 4, 'addr': -5, 'fmt': '<b>',
+             'scale': 0, 'min': 10, 'max': 5, 'period': 1, 'evil': 1},
+            {'tab': 'coil', 'kind': 'meter', 'fn': 2}, {'tab': 'coil', 'kind': 'led', 'fn': 9}]}, {'name': 'Q'}]})
+        a, b, c = d['profiles'][0]['panel']
+        self.assertEqual(d['profiles'][1]['panel'], [])
+        self.assertEqual((a['id'], len(a['name']), a['unit'], a['fn'], a['addr'], a['fmt'], a['scale'], a['period']),
+                         ('ab', 40, 255, 3, 0, 'u16', 1.0, 50))
+        self.assertGreater(a['max'], a['min'])
+        self.assertNotIn('evil', a)
+        self.assertEqual((a['offset'], a['alo'], a['size']), (0.0, None, 1))
+        e = modbus._check_widgets([{'offset': '1.5', 'alo': '', 'ahi': '9', 'size': 7}])[0]
+        self.assertEqual((e['offset'], e['alo'], e['ahi'], e['size']), (1.5, None, 9.0, 2))
+        self.assertEqual((b['kind'], b['fn'], c['fn']), ('led', 2, 1))
+        with self.assertRaises(modbus.ModbusError):
+            modbus.check_profiles({'profiles': [{'name': 'P', 'panel': [{'id': 'a'}, {'id': 'a'}]}]})
+        with self.assertRaises(modbus.ModbusError):
+            modbus.check_profiles({'profiles': [{'name': 'P', 'panel': 'x'}]})
+
+    def test_panel_route(self):
+        c = client(logged_in=True)
+        c.post('/api/modbus/profiles', json={'profiles': [{'name': 'A'}, {'name': 'B'}], 'current': 'A'})
+        r = c.post('/api/modbus/panel', json={'profile': 'B', 'widgets': [{'id': 'w1', 'tab': 'reg', 'kind': 'meter', 'addr': 7}]})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(c.get('/api/modbus/panel?profile=B').get_json()['widgets'][0]['addr'], 7)
+        self.assertEqual(c.get('/api/modbus/panel?profile=A').get_json()['widgets'], [])
+        self.assertEqual(c.get('/api/modbus/panel?profile=B').get_json()['gap'], 0)
+        r = c.post('/api/modbus/panel', json={'profile': 'B', 'widgets': [{'id': 'w1', 'tab': 'reg', 'kind': 'meter', 'addr': 7}], 'gap': 150})
+        self.assertEqual(r.get_json()['gap'], 150)
+        self.assertEqual(c.get('/api/modbus/panel?profile=B').get_json()['gap'], 150)
+        self.assertEqual(c.get('/api/modbus/info').get_json()['profiles'][1]['conn']['gap'], '150')
+        self.assertEqual(c.post('/api/modbus/panel', json={'profile': 'B', 'widgets': [], 'gap': 99999}).status_code, 400)
+        c.post('/api/modbus/panel', json={'profile': 'B', 'widgets': [{'id': 'w1', 'tab': 'reg', 'kind': 'meter', 'addr': 7}]})
+        self.assertEqual(c.post('/api/modbus/panel', json={'profile': 'zz', 'widgets': []}).status_code, 404)
+        self.assertEqual(c.post('/api/modbus/panel', json={'profile': 'B', 'widgets': 5}).status_code, 400)
+        # the profile table of the tab holds an older copy: saving it must not drop the widgets
+        r = c.post('/api/modbus/profiles', json={'profiles': [{'name': 'A'}, {'name': 'B', 'period': 300}], 'current': 'B'})
+        self.assertEqual(r.get_json()['profiles'][1]['panel'][0]['addr'], 7)
+        self.assertEqual(c.get('/api/modbus/info').get_json()['profiles'][1]['panel'][0]['addr'], 7)
+
+    def test_profiles_are_files(self):
+        import json
+        from core import config
+        c = client(logged_in=True)
+        folder = config.modbus_profiles_dir()
+        c.post('/api/modbus/profiles', json={'profiles': [{'name': 'A b', 'period': 300}, {'name': 'C'}], 'current': 'C'})
+        self.assertEqual(sorted(os.listdir(folder)), ['A_b.json', 'C.json'])
+        docs = {}
+        for name in os.listdir(folder):
+            with open(os.path.join(folder, name), encoding='utf-8') as f:
+                docs[name] = json.load(f)
+        self.assertEqual((docs['A_b.json']['name'], docs['A_b.json']['order'], docs['C.json']['order']), ('A b', 0, 1))
+        self.assertEqual(config.get('modbus'), {'current': 'C'})                 # config.json keeps only this host's choice
+        got = c.get('/api/modbus/info').get_json()
+        self.assertEqual(([p['name'] for p in got['profiles']], got['current']), (['A b', 'C'], 'C'))
+        c.post('/api/modbus/profiles', json={'profiles': [{'name': 'C'}], 'current': 'C'})
+        self.assertEqual(os.listdir(folder), ['C.json'])                         # a deleted profile's file goes too
+
+    def test_profiles_moved_from_config(self):
+        import shutil
+        from core import config
+        c = client(logged_in=True)
+        shutil.rmtree(config.modbus_profiles_dir(), ignore_errors=True)
+        config.save_key('modbus', {'profiles': [{'name': 'Old', 'period': 400}], 'current': 'Old'})
+        got = c.get('/api/modbus/info').get_json()
+        self.assertEqual(([p['name'] for p in got['profiles']], got['profiles'][0]['period'], got['current']), (['Old'], 400, 'Old'))
+        self.assertEqual(os.listdir(config.modbus_profiles_dir()), ['Old.json'])
+        self.assertEqual(config.get('modbus'), {'current': 'Old'})
+
+    def test_panel_legacy_moved(self):
+        from core import config
+        c = client(logged_in=True)
+        c.post('/api/modbus/profiles', json={'profiles': [{'name': 'A'}, {'name': 'B'}], 'current': 'A'})
+        config.save_key('modbus_panel', {'sets': [{'name': 'x', 'profile': 'B', 'widgets': [{'id': 'w', 'addr': 3}]}], 'current': 'x'})
+        self.assertEqual(c.get('/api/modbus/panel?profile=B').get_json()['widgets'][0]['addr'], 3)
+        self.assertEqual(config.get('modbus_panel'), {})
 
     def test_sessions(self):
         c = client(logged_in=True)

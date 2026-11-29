@@ -166,4 +166,4 @@ const Video = {
 
 document.addEventListener('DOMContentLoaded', () => Video.initDragResize());   // devices are listed when the menu opens
 document.addEventListener('click', e => { if (!e.target.closest('.video-ctrl-group')) Video.closeMenu(); });
-App.onEscape(() => { Video.closeMenu(); Video.close(); });
+App.onEscape(() => { Video.closeMenu(); });   // the stream window is closed only by its Stop / × button

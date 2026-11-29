@@ -1,0 +1,175 @@
+{
+ "name": "Dash",
+ "note": "Instrument cluster test data (from PCAN-View TX list), 500 kbit/s, every 500 ms.\nABS/TRC OFF/ESP/HOLD: [[3B7#00 00 00 00 00 00 00 00]]\nADAS: [[412#00 00 00 00 00 00 00 00]]\nspeed 80km/h: [[7C0#04 30 01 00 04 00 00 00]]\nfuel: [[7C0#04 30 03 00 04 04 04 04]]\ndoors: [[620#10 00 01 60 B0 FF 00 40]]\ntacho: [[7C0#00 00 00 00 00 00 00 00]]",
+ "order": 0,
+ "tx": [
+  {
+   "data": "07 80 00 08 00 00 00 5C",
+   "ext": false,
+   "fields": [],
+   "id": "1C4",
+   "name": "ENG",
+   "on": true,
+   "period": 500,
+   "rtr": false,
+   "uid": "dash0"
+  },
+  {
+   "data": "63 4A 00 00 00 00 00 37",
+   "ext": false,
+   "fields": [
+    {
+     "bit": 0,
+     "byte": 0,
+     "name": "",
+     "offset": 0.0,
+     "order": "le",
+     "scale": 1.0,
+     "step": 1.0,
+     "sweep": "up",
+     "type": "u16"
+    }
+   ],
+   "id": "32C",
+   "name": "EPB",
+   "on": true,
+   "period": 500,
+   "rtr": false,
+   "uid": "dash1"
+  },
+  {
+   "data": "00 00 00 00 00 00 00 9F",
+   "ext": false,
+   "fields": [],
+   "id": "394",
+   "name": "EPS",
+   "on": true,
+   "period": 500,
+   "rtr": false,
+   "uid": "dash2"
+  },
+  {
+   "data": "00 00 00 00 00 00 00 BC",
+   "ext": false,
+   "fields": [],
+   "id": "3B1",
+   "name": "AIRBAG",
+   "on": true,
+   "period": 500,
+   "rtr": false,
+   "uid": "dash3"
+  },
+  {
+   "data": "00 00 00 00 00 00 00 C2",
+   "ext": false,
+   "fields": [],
+   "id": "3B7",
+   "name": "VSC",
+   "on": true,
+   "period": 500,
+   "rtr": false,
+   "uid": "dash4"
+  },
+  {
+   "data": "00 00 00 00 00 00 00 C4",
+   "ext": false,
+   "fields": [
+    {
+     "bit": 0,
+     "byte": 4,
+     "name": "",
+     "offset": 0.0,
+     "order": "le",
+     "scale": 1.0,
+     "step": 1.0,
+     "type": "u8"
+    }
+   ],
+   "id": "3B9",
+   "name": "ENG2",
+   "on": true,
+   "period": 500,
+   "rtr": false,
+   "uid": "dash5"
+  },
+  {
+   "data": "00 00 00 00 00 00 00 C6",
+   "ext": false,
+   "fields": [],
+   "id": "3BB",
+   "name": "HV",
+   "on": true,
+   "period": 1000,
+   "rtr": false,
+   "uid": "rmwxwjsc8cqkoj"
+  },
+  {
+   "data": "00 00 00 00 00 00 00 1D",
+   "ext": false,
+   "fields": [],
+   "id": "411",
+   "name": "PCS",
+   "on": true,
+   "period": 1000,
+   "rtr": false,
+   "uid": "rmwxwkp26kyobv"
+  },
+  {
+   "data": "00 00 00 00 00 00 00 1E\t",
+   "ext": false,
+   "fields": [],
+   "id": "412",
+   "name": "LDA",
+   "on": true,
+   "period": 1000,
+   "rtr": false,
+   "uid": "rmwxwl5eq0o5i7"
+  },
+  {
+   "data": "54 00 01 60 B0 F1 00 40",
+   "ext": false,
+   "fields": [],
+   "id": "620",
+   "name": "LAMPS",
+   "on": true,
+   "period": 100,
+   "rtr": false,
+   "uid": "rmwxwqa3xpngfx"
+  },
+  {
+   "cs": "toyota",
+   "data": "00 00 00 77 F0 1E 8F D0",
+   "ext": false,
+   "fields": [
+    {
+     "bit": 0,
+     "byte": 5,
+     "name": "",
+     "offset": 0.0,
+     "order": "be",
+     "scale": 1.0,
+     "step": 1.0,
+     "sweep": "up",
+     "type": "u16"
+    },
+    {
+     "bit": 0,
+     "byte": 4,
+     "name": "",
+     "offset": 0.0,
+     "order": "le",
+     "scale": 1.0,
+     "step": 1.0,
+     "sweep": "up",
+     "type": "u8"
+    }
+   ],
+   "id": "0B4",
+   "name": "Speed",
+   "on": true,
+   "period": 50,
+   "rtr": false,
+   "uid": "rmwxyhshg18zhh"
+  }
+ ]
+}

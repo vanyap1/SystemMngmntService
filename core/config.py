@@ -55,6 +55,8 @@ BUILTIN_DEFAULTS = {
     'i2c_labels': {},
     # HW Utils → Modbus: {"profiles": [{name, conn, macros, period}], "current": name} (core/modbus.check_profiles).
     'modbus': {},
+    # HW Utils → Modbus widget panel: {"profile": name, "widgets": [...]} (core/modbus.check_panel).
+    'modbus_panel': {},
     # HW Utils → Terminal: {"profiles": [{name, conn, eol, commands, view}], "current": name} (core/ttyterm.check_profiles).
     'tty': {},
     # HW Utils → CAN: {"profiles": [{name, tx: [{uid, name, id, ext, rtr, data, period, on}], note}], "current": name}
@@ -66,6 +68,9 @@ BUILTIN_DEFAULTS = {
     'display': {},
     # Saved Modbus sessions (profile + results + frame log), one JSON file each; relative to the project directory.
     'modbus_sessions_dir': 'modbusSessions',
+    'tty_profiles_dir': 'ttyProfiles',             # HW Utils → Terminal profiles as files in the repository
+    'can_profiles_dir': 'canProfiles',             # HW Utils → CAN TX lists as files in the repository
+    'modbus_profiles_dir': 'modbusProfiles',       # HW Utils → Modbus profiles: one JSON per profile, kept in the repository
     # Saved terminal sessions (profile + macros + output + notes); relative to the project directory.
     'tty_sessions_dir': 'ttySessions',
     # HW Utils → CAN: recorded traces (candump log files, folders); relative to the project directory.
@@ -89,7 +94,7 @@ BOOL_KEYS = ('show_demo_tests', 'backup_stop_service')
 LIST_KEYS = ('backup_skip', 'deploy_keep')
 
 # Keys written to the host section on save.
-HOST_KEYS = EDITABLE_KEYS + ('auth', 'public_service_actions', 'public', 'i2c_labels', 'modbus', 'tty', 'can', 'display', 'video_sources')
+HOST_KEYS = EDITABLE_KEYS + ('auth', 'public_service_actions', 'public', 'i2c_labels', 'modbus', 'modbus_panel', 'tty', 'can', 'display', 'video_sources')
 
 CFG = {}        # effective config of this host
 _FILE = {}      # raw config.json content
@@ -273,6 +278,18 @@ def tests_dir():
 
 def test_logs_dir():
     return _project_path(CFG['test_logs_dir'])
+
+
+def tty_profiles_dir():
+    return _project_path(CFG.get('tty_profiles_dir') or 'ttyProfiles')
+
+
+def can_profiles_dir():
+    return _project_path(CFG.get('can_profiles_dir') or 'canProfiles')
+
+
+def modbus_profiles_dir():
+    return _project_path(CFG.get('modbus_profiles_dir') or 'modbusProfiles')
 
 
 def modbus_sessions_dir():

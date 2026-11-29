@@ -159,6 +159,7 @@
                         </select>
                         <span class="mb-serial">
                             <select class="input input-sm" id="mb-port" onchange="Devices.tabs.modbus.connInput()" title="Serial port"></select>
+                            <button type="button" class="btn-icon" onclick="Devices.tabs.modbus.refreshPorts()" title="Refresh the list of serial ports"><i class="fa-solid fa-rotate"></i></button>
                             <select class="input input-sm" id="mb-baud" onchange="Devices.tabs.modbus.connInput()" title="Baud rate"></select>
                             <select class="input input-sm" id="mb-frame" onchange="Devices.tabs.modbus.connInput()" title="Data bits, parity, stop bits">
                                 <option>8N1</option><option>8E1</option><option>8O1</option><option>8N2</option><option>7E1</option><option>7O1</option>
@@ -170,6 +171,7 @@
                         </span>
                         <label class="mb-lbl" title="Answer timeout">timeout <input class="input input-sm mb-num" id="mb-timeout" type="number" min="20" max="10000" step="10" oninput="Devices.tabs.modbus.connInput()"> ms</label>
                         <button type="button" class="btn btn-ghost btn-sm" onclick="Devices.tabs.modbus.release()" title="Stop timers and scan: the port is free for other tools (it is opened only for each request)"><i class="fa-solid fa-plug-circle-xmark"></i> Close port</button>
+                        <button type="button" class="btn btn-ghost btn-sm" onclick="MbPanel.toggle()" title="Widget panel: meters, sliders, indicators and switches in a small window that polls only while it is open"><i class="fa-solid fa-sliders"></i> Widgets</button>
                         <span class="hint" id="mb-port-state"></span>
                         <span class="spacer"></span>
                         <button type="button" class="btn btn-ghost btn-sm" onclick="Devices.tabs.modbus.toggleScan()" title="Find devices (unit ids)"><i class="fa-solid fa-magnifying-glass"></i> Scan</button>
@@ -264,6 +266,7 @@
                         </select>
                         <span class="tt-f tt-serial">
                             <select class="input input-sm" id="tt-port" onchange="Devices.tabs.tty.connInput()" title="Serial port"></select>
+                            <button type="button" class="btn-icon" onclick="Devices.tabs.tty.refreshPorts()" title="Refresh the list of serial ports"><i class="fa-solid fa-rotate"></i></button>
                             <select class="input input-sm" id="tt-baud" onchange="Devices.tabs.tty.connInput()" title="Baud rate"></select>
                             <select class="input input-sm" id="tt-frame" onchange="Devices.tabs.tty.connInput()" title="Data bits, parity, stop bits">
                                 <option>8N1</option><option>8E1</option><option>8O1</option><option>8N2</option><option>7E1</option><option>7O1</option>

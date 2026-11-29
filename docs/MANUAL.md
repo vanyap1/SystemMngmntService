@@ -92,7 +92,7 @@ SystemMngmntService/
 │                     #   .kivy/ and .run/ are git-ignored runtime files
 ├── testPlatform/     # Test platform: *_test.py sequences, testStrategy.py / testWatch.py (run from the Tests page)
 │   └── instruments/  # Drivers, file = instrument model: psu_custom6020, psu_custom305, siglent_spd1305x,
-│                     #   siglent_sdg1032x, siglent_sdl1020x, siglent_sds802xhd, rigol_dho804/924, owon_xdm, owon_oel, fs9922, ads1115,
+│                     #   siglent_sdg1032x, siglent_sdl1020x, siglent_sds802xhd, rigol_dho804/924, owon_xdm, owon_oel, controllino_mega, fs9922, ads1115,
 │                     #   stlink_stm8; protocols / tools: modbus, scpi, serial_term, ssh_term, param_file, uut_serial;
 │                     #   fw/ = firmware, binaries
 ├── testLogs/         # One log file per test run (git-ignored)
@@ -319,6 +319,7 @@ test cannot start on the Tests page while it runs (and vice versa). Starting rel
 | GET | `/api/modbus/sessions`, `/api/modbus/session?name=` | login | Saved sessions / one session (profile, results, log, scan hits, notes) |
 | POST | `/api/modbus/session/save`, `/api/modbus/session/delete` | login | `{name, data, overwrite}` (409 if it exists) / `{name}` |
 | POST | `/api/modbus/request`, `/api/modbus/scan`, `/api/modbus/profiles` | login | `{conn, ops: [{unit, fn, addr, count \| values}]}` / `{conn, first, last, fn, addr, timeout}` (≤ 64 ids) / `{profiles, current}` |
+| GET / POST | `/api/modbus/panel` | login | Widgets of one profile (`?profile=NAME` / `{profile, widgets: [{id, tab reg\|coil, kind meter\|slider\|led\|switch, name, unit, fn, addr, fmt, scale, offset, dec, utext, alo, ahi, size, min, max, period, readback}]}`, ≤ 100); stored in the profile's `panel`, 404 for an unknown profile |
 | GET | `/api/tty/info`, `/api/tty/read?id=&since=` | login | Ports, open connections, profiles / chunks received or sent since a number (base64) + state |
 | POST | `/api/tty/oneshot` | login | Open → send → reply → close `{conn, text, hex, wait, timeout}` → `{chunks, ms, end}` |
 | GET | `/api/tty/sessions`, `/api/tty/session?name=` | login | Saved terminal sessions / one session |
@@ -353,7 +354,7 @@ test cannot start on the Tests page while it runs (and vice versa). Starting rel
 | POST | `/api/net/can/send` | login | `{iface, action: send\|cyclic\|update\|stop\|stop_all\|clear, id, ext, rtr, data, period_ms, job, tag}` — `cyclic` with a running `tag` replaces it, `update` changes a running job; `cs` (toyota / sum8 / xor8) and `cnt` `{byte, bits}` are applied to every frame |
 | GET | `/api/net/can/watch?iface=&key=&since=` | login | Analyser: every frame of one ID (`s:123` / `x:18ff50e5`) after `since`; polling keeps the watch (5 s) |
 | POST | `/api/net/can/watch` | login | `{iface}` — end the analyser's watch |
-| GET / POST | `/api/can/profiles` | login | TX lists + notes of the CAN tab (`{profiles: [{name, tx, note}], current}`) |
+| GET / POST | `/api/can/profiles` | login | TX lists + notes of the CAN tab, files in `canProfiles/` (`{profiles: [{name, tx, note}], current}`) |
 | POST | `/api/net/can/record` | login | `{iface, action: start\|stop, path, append}` — record frames to a trace file |
 | POST | `/api/net/can/play` | login | `{iface, action: start\|pause\|resume\|stop\|set, path, mode: view\|bus, speed, loop, skip: [ID keys]}` |
 | GET | `/api/can/traces` | login | Trace files tree of `canTraces/` |
@@ -557,7 +558,7 @@ properties and actions: *Attributes* (`udevadm info -a`), *Test rules* (`udevadm
   quick request, ▶ runs it; *Examples* lists the syntax. The port is opened only for each
   request batch; *Close port* stops timers / scan so it is free for other tools. *Scan* probes unit ids (an exception
   answer counts as a device; a row can be added from a hit). TX / RX frames in hex on the right. Profiles
-  (connection + rows + period) are saved per host in `config.json` → `modbus`, exported / imported as JSON.
+  (connection + rows + period) are files in the repository (`modbusProfiles/<name>.json`, tracked in git, shared by every host; `config.json` → `modbus` keeps only this host's current profile), exported / imported as JSON. Each profile has a *pause* (ms) between the requests of one batch, set in the header of the widget panel (slow devices need 50–300 ms; 100 ms when it is 0) and RTU frames keep the silent interval of 3.5 characters. The *Widgets* button opens a small floating panel (`static/js/modbus_panel.js`, stays open across pages, polls only while open): tabs Registers (meter = LCD value over an auto-scaled 100-point chart, slider + number field written on release / Enter) and Coils (indicator, switch); equal-size widgets with a gear for unit id, address, data type, scale, period; widgets belong to a Modbus profile (device session): they are saved in it (profile `panel`), exported / duplicated with it, and the panel's profile selector switches between them.
   *Session* → *Save* stores the whole research state under a name — connection, rows, last results, frame log, scan
   hits and notes — as a JSON file in `modbusSessions/` (git-ignored, `modbus_sessions_dir`); pick it in the list to
   continue later. Serial ports are locked while a test script runs.
@@ -580,7 +581,7 @@ properties and actions: *Attributes* (`udevadm info -a`), *Test rules* (`udevadm
   **Notes** (kept in the profile): commands written as `[[ADC:MEAS:EXT1:VOLT?1]]` show as buttons — ⇩ puts the
   command into the send field, ▶ sends it with the send field settings (line ending, hex, reply); *[[ ]]* appends
   the send field as such a tag; double-click or *Edit* to change the text.
-  DTR / RTS for serial, pause, clear, download the log; profiles per host in `config.json` → `tty`; **sessions**
+  DTR / RTS for serial, pause, clear, download the log; profiles are files in the repository (`ttyProfiles/`); **sessions**
   (connection, macros, output, notes) saved as files in `ttySessions/` (git-ignored) — reopening parses the JSON
   in the output again, so the plot is back. The connection is closed by *Close*, by leaving the page, or 30 s
   after the last poll. Serial ports are opened exclusively (the Modbus tool gets "in use") and locked while a test

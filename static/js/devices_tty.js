@@ -87,6 +87,11 @@ Devices.register({
 
     prof() { return this.profiles.find(p => p.name === this.cur) || this.profiles[0]; },
 
+    /** Re-read the serial ports (a pulled USB adapter stays in the list otherwise); nothing polls them on its own. */
+    refreshPorts() {
+        return this.load().then(() => toast(`${this.info.ports.length} serial port(s)`));
+    },
+
     _ports() {
         const c = this.prof().conn, list = this.info.ports.slice();
         if (c.port && !list.some(p => p.device === c.port)) list.push({ device: c.port, description: 'not present' });

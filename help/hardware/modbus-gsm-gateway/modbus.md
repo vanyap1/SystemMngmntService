@@ -1,8 +1,8 @@
-# ModbusGsmGateway_MODBUS
-# ModbusGsmGateway — інструкція користувача
+# ModbusGsmGateway — Modbus
 
-Прошивка 1.00. Повна карта Modbus-регістрів — у [MODBUS.md](ModbusGsmGateway_MODBUS.md),
-технічні деталі плати — у [HARDWARE.md](ModbusGsmGateway_HARDWARE.md).
+Прошивка fw 1.00.
+
+Сторінки: [Функції та користування](usage.md) · [Modbus](modbus.md) · [Плата й розпиновка](board.md) · AT-команди модема: [Quectel M66](../quectel-m66-at.md)
 
 ## 1. Як підключитись
 
@@ -380,3 +380,4 @@ c.write_registers(4, [t >> 16, t & 0xFFFF], slave=U)
 | IR3 зависає на 3 | немає мережі — дивись IR4 (сигнал) і IR5 |
 | IR3 = 5, але не 6 | сервер недоступний / порт закритий / TCP вимкнено (HR44 біт 3) |
 | Сервер отримує виняток 0B | пристрій на RS485 не відповідає: адреса, швидкість, HR46 |
+

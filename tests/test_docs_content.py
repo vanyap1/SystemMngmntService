@@ -46,7 +46,7 @@ class DocLinks(unittest.TestCase):
                  'psu_custom305.py': 'psu-custom305.md', 'siglent_spd.py': 'siglent-spd.md',
                  'siglent_sdg.py': 'siglent-sdg.md', 'siglent_sdl.py': 'siglent-sdl.md',
                  'siglent_sds.py': 'siglent-sds.md', 'modbus.py': 'modbus.md',
-                 'scpi.py': 'instruments.md'}
+                 'scpi.py': 'instruments.md', 'controllino_mega.py': 'controllino-mega.md'}
         skip = {'scpi.py': {'open', 'readline', 'read_exact', 'drain'}}        # transport internals
         for module, page in pages.items():
             with open(os.path.join(HELP, 'testing', page), encoding='utf-8') as fh:

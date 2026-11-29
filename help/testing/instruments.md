@@ -32,6 +32,7 @@ small file — see `rigol_dho804.py` / `rigol_dho924.py` on top of the common `r
 | `rigol_dho804.py` | `RIGOL_DHO804` | Rigol DHO804 oscilloscope, 4 ch, 70 MHz (LXI :5555) | `scope = RIGOL_DHO804("192.168.1.147")` | [Rigol DHO](rigol-dho.md) |
 | `owon_xdm.py` | `OWON_XDM` | OWON XDM series bench multimeter (USB or LAN) | `dmm = OWON_XDM(serial="/dev/ttyUSB0")` | [OWON XDM](owon-xdm.md) |
 | `owon_oel.py` | `OWON_OEL` | OWON OEL series electronic load (USB or LAN) | `load = OWON_OEL(serial="/dev/ttyUSB1")` | [OWON OEL](owon-oel.md) |
+| `controllino_mega.py` | `CONTROLLINO_MEGA` | Controllino MEGA controller: relays, outputs, inputs, AUX counters, I²C / SPI, RS485 gateway, PLC (Modbus TCP :502) | `ctl = CONTROLLINO_MEGA("192.168.1.200")` | [CONTROLLINO_MEGA](controllino-mega.md) |
 | `fs9922.py` | `FS9922DMM` | FS9922 handheld multimeter, background reader (USB serial) | `FS9922DMM("/dev/ttyUSB0")` | `instruments/fs9922.py` |
 | `fs9922_bridge.py` | `FS9922DMM` | FS9922-DMM4 through the STM8 ASCII bridge | `FS9922DMM("/dev/ttyUSB0")` | `instruments/fs9922_bridge.py` |
 | `ads1115.py` | `ADC` | ADS1115 ADC on I²C | `ADC()` | `instruments/ads1115.py` |

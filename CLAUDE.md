@@ -58,6 +58,7 @@ core/
   git_ops.py           git for target_dir / panel / help_dir repos: status, actions, problems + fixes (runs as repo owner)
   credentials.py       host secrets (git token) in ~/.config/systemmngmntservice/credentials.json — outside repos
   diagrams.py          diagram store: help_dir/diagrams/<name>.json + exported <name>.svg, rename relinks pages
+  profile_files.py     HW Utils profiles as repository files (modbusProfiles/, ttyProfiles/, canProfiles/): one JSON per profile
   ttyterm.py           HW Utils Terminal: serial / TCP client / UDP sessions with a reader thread, polled chunks, lease
   modbus.py            HW Utils Modbus master: RTU (serial, over TCP / UDP), Modbus TCP / UDP; run / scan / profiles
   sysclone.py          HW Utils Clone / Image: disks, minimal partition, image locations, one background job
@@ -203,7 +204,7 @@ static/
   `can_trace.check_path`; delete = move to `.trash`. File view: `can_trace.scan()` (cached by mtime/size, index every
   INDEX_EVERY frames) + `read_frames()` — never load a whole trace into memory or the browser. Replay filter = ID keys
   (`frame_key`: s:123 / x:… / err) in `skip`, kept per file in the browser (localStorage `can.skips`).
-- TX list = profiles in config.json `can` (HOST_KEYS, `net.check_profiles`), rows sent by server cyclic jobs tagged
+- TX list = profiles as files in `canProfiles/` (`net.PROFILE_FILES`, `net.check_profiles`; config.json `can` keeps only `current`), rows sent by server cyclic jobs tagged
   with the row uid; editing a running row calls `update_cyclic` (frame swapped atomically, period re-planned via
   `_wake`) — never stop / restart a job to change it. Notes tags `[[ID#data]]` (candump syntax).
 - Analyser: `static/js/can_analyzer.js` (`CanAnalyzer`, popup `#can-an` over the tab). Live data only from the server
@@ -225,9 +226,22 @@ static/
   raw — formats (s16, u32, float32, ascii, word swap) are converted in the browser.
 - Two tables: manual rows and timer rows (`auto: true`, own `period`, `cycle` = timer on). One scheduler in the browser
   (`startCycle`) sends the due rows as one batch, the next batch only after the answer; it stops when the tab closes.
+- Requests of one batch are separated by the profile's **pause** (`conn.gap`, ms; edited in the widget panel header, `/api/modbus/panel` `gap`; `core/modbus.run` also takes `gap_ms`,
+  the longer one wins) and RTU frames by a silent interval t3.5 (`Link.quiet_until`). Slow devices (MUST inverter) ignore a request that follows at
+  once; the widget panel sends `gap_ms` = the profile's pause, 100 ms when it is 0 (`MbPanel.DEFAULT_GAP`).
+- Widget panel (*Widgets* button): `static/js/modbus_panel.js` (`MbPanel`, own floating window, loaded on every page, reopens via
+  localStorage `mbpanel.win`) + `/api/modbus/panel?profile=` (widgets are stored **in the Modbus profile**, `panel`, sanitised by `_check_widgets`; saving them
+  never rewrites the profile table, and `/api/modbus/profiles` keeps the stored widgets of same-named profiles; the old
+  `modbus_panel` key is moved into its profile once). Polls only while open (one request
+  in flight, writes queued behind it, only on user action: slider release / Enter, switch click). Connection = a profile.
 - Sessions (research snapshots) are files in `config.modbus_sessions_dir()` (git-ignored `modbusSessions/`; tests and
   devserver point it to a temp dir); names → file slugs via `_slug`.
-- Profiles live in config.json `modbus` (HOST_KEYS), sanitised by `check_profiles`. Tests (`tests/test_modbus.py`)
+- Profiles are files in the **repository**: `modbusProfiles/<slug>.json`, one per profile (`config.modbus_profiles_dir()`, tracked in git;
+  tests / devserver use a temp dir), sanitised by `check_profiles`, stored by `core/profile_files.ProfileFiles` (`modbus.PROFILE_FILES`:
+  list order in `order`, unchanged files untouched, a deleted profile's file removed). config.json `modbus` keeps only this host's
+  `current` profile; profiles still found there are moved into files on first load. The same for the Terminal (`ttyProfiles/`,
+  `ttyterm.PROFILE_FILES`) and the CAN TX lists (`canProfiles/`, `net.PROFILE_FILES`). Profiles hold connections, rows and widgets,
+  never credentials — keep it so (they are committed). Tests (`tests/test_modbus.py`)
   use fake TCP / UDP servers and a pseudo terminal — never the board's real serial ports; never write to a real
   device while checking things by hand.
 
@@ -295,7 +309,7 @@ static/
 - Instrument drivers live in the package `testPlatform/instruments/`; scripts import them as
   `from instruments.psu_custom6020 import PSU_CUSTOM6020`. **Naming: file = maker + model / series in lower case,
   class = the same in capitals** (`psu_custom6020.py` / `PSU_CUSTOM6020`, `psu_custom305.py`, `siglent_spd1305x.py` / `SIGLENT_SPD1305X`, `siglent_sdg1032x.py` / `SIGLENT_SDG1032X`, `siglent_sdl1020x.py` / `SIGLENT_SDL1020X`, `siglent_sds802xhd.py` / `SIGLENT_SDS802XHD`, `rigol_dho924.py` /
-  `RIGOL_DHO924`, `rigol_dho804.py`, `owon_xdm.py` / `OWON_XDM`, `owon_oel.py` / `OWON_OEL`, `fs9922.py`,
+  `RIGOL_DHO924`, `rigol_dho804.py`, `owon_xdm.py` / `OWON_XDM`, `owon_oel.py` / `OWON_OEL`, `controllino_mega.py` / `CONTROLLINO_MEGA` (Controllino MEGA firmware, Modbus TCP :502 unit 255 / RTU slave; tests `tests/test_controllino.py` use a fake server — never switch the real controller's relays without asking), `fs9922.py`,
   `fs9922_bridge.py`, `ads1115.py`, `stlink_stm8.py`). A family shares a common module (`rigol_dho.py` `RigolScope`, `siglent_spd.py` `SiglentSPD`, `siglent_sdg.py` `SiglentSDG`, `siglent_sdl.py` `SiglentSDL`, `siglent_sds.py` `SiglentSDS`,
   `psu_tcp.py` `OneShotTcpPsu`) and each model is a small file on top. Protocols / tools keep generic names
   (`modbus.py`, `scpi.py`, `serial_term.py`, `ssh_term.py`, `param_file.py`, `uut_serial.py`). Every file must be

@@ -18,6 +18,7 @@ import threading
 import time
 
 from core import can_trace
+from core.profile_files import ProfileFiles
 from core.shell import quote, run_command, sh
 
 IFACE_RE = re.compile(r'^[\w.-]{1,15}$')
@@ -910,3 +911,13 @@ def stop_all_cyclic():
         buses = list(_buses.values())
     for bus in buses:
         bus.stop_tx()
+
+
+# ── Profile files (config.can_profiles_dir(): one JSON per TX list, tracked in the repository) ──
+
+def _profiles_dir():
+    from core import config
+    return config.can_profiles_dir()
+
+
+PROFILE_FILES = ProfileFiles(_profiles_dir, 'can', check_profiles, NetError)

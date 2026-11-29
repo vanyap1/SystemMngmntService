@@ -1,5 +1,5 @@
 """Raw data terminal of the HW Utils popup (core/ttyterm.py): serial port / TCP client / UDP socket, polled output,
-send, DTR / RTS, profiles per host in config.json (``tty``). Login only; serial is locked while a test script runs."""
+send, DTR / RTS, profiles as files in the repository (``ttyProfiles/``). Login only; serial is locked while a test script runs."""
 import base64
 
 from flask import Blueprint, jsonify, request
@@ -26,9 +26,8 @@ def _body():
 @bp.route('/api/tty/info')
 @login_required
 def api_info():
-    saved = config.get('tty') or {}
     try:
-        profiles = ttyterm.check_profiles(saved) if saved.get('profiles') else {'profiles': [], 'current': ''}
+        profiles = ttyterm.PROFILE_FILES.get()
     except TtyError:
         profiles = {'profiles': [], 'current': ''}
     return jsonify({'ports': modbus.ports(), 'bauds': modbus.BAUDS, 'sessions': ttyterm.sessions(),
@@ -114,5 +113,5 @@ def api_close():
 @login_required
 def api_profiles():
     data = ttyterm.check_profiles(_body())
-    config.save_key('tty', data)
+    ttyterm.PROFILE_FILES.put(data)
     return jsonify(data)

@@ -9,7 +9,7 @@ PROTECTED_GET = ['/api/sysinfo', '/api/backups', '/api/backups/job', '/api/tree'
                  '/api/help/tree', '/api/help/search?q=x', '/api/help/assets?kind=img',
                  '/api/help/diagrams', '/api/git/repos', '/api/git/status', '/api/git/summary', '/api/git/credentials',
                  '/api/git/tree_status', '/api/update/status', '/api/update/job', '/api/i2c/buses', '/api/pyrun/poll',
-                 '/api/sysclone/info', '/api/sysclone/job', '/api/sysclone/roots', '/api/modbus/info', '/api/modbus/sessions', '/api/tty/info', '/api/tty/sessions',
+                 '/api/sysclone/info', '/api/sysclone/job', '/api/sysclone/roots', '/api/modbus/info', '/api/modbus/sessions', '/api/modbus/panel', '/api/tty/info', '/api/tty/sessions',
                  '/api/can/traces', '/api/can/profiles',
                  '/api/display/status', '/api/display/scripts', '/api/display/backgrounds',
                  '/api/uiscreens', '/api/uiscreens/example_dashboard', '/api/video/sources']
@@ -30,7 +30,7 @@ PROTECTED_POST = ['/api/exec', '/api/backups/deploy', '/api/backups/delete', '/a
                   '/api/pyrun/start', '/api/pyrun/cmd', '/api/pyrun/input', '/api/pyrun/stop', '/api/pyrun/eval',
                   '/api/pyrun/vars', '/api/pyrun/breaks', '/api/term/open', '/api/term/input', '/api/term/resize',
                   '/api/term/close', '/api/sysclone/clone', '/api/sysclone/image', '/api/sysclone/stop',
-                  '/api/sysclone/write', '/api/modbus/request', '/api/modbus/scan', '/api/modbus/profiles',
+                  '/api/sysclone/write', '/api/modbus/request', '/api/modbus/scan', '/api/modbus/profiles', '/api/modbus/panel',
                   '/api/modbus/session/save', '/api/modbus/session/delete', '/api/tty/open', '/api/tty/send',
                   '/api/tty/lines', '/api/tty/close', '/api/tty/profiles', '/api/tty/oneshot', '/api/tty/session/save',
                   '/api/tty/session/delete',
