@@ -1,0 +1,603 @@
+{
+ "version": 1,
+ "title": "GD32f103C8_hexa",
+ "width": 1700,
+ "height": 1350,
+ "background": "#fafaf9",
+ "grid": 10,
+ "kinds": {
+  "out": {
+   "label": "output",
+   "fill": "#1f2937",
+   "stroke": "#1f2937",
+   "text": "#ffffff",
+   "dash": "",
+   "badge": "OUT",
+   "sample": "OUT",
+   "color": "#1f2937"
+  },
+  "free": {
+   "label": "free",
+   "fill": "#ffffff",
+   "stroke": "#d1d5db",
+   "text": "#9ca3af",
+   "dash": "",
+   "badge": "",
+   "sample": "FREE",
+   "color": "#9ca3af"
+  },
+  "power": {
+   "label": "power",
+   "dash": "",
+   "badge": "",
+   "sample": "POWER",
+   "base": "#ff0000",
+   "look": "light",
+   "fill": "#ffdbdb",
+   "stroke": "#ff0000",
+   "text": "#8c0000",
+   "color": "#ff0000"
+  },
+  "prog": {
+   "label": "prog",
+   "dash": "",
+   "badge": "",
+   "sample": "PROG",
+   "base": "#16a34a",
+   "look": "light",
+   "fill": "#def2e6",
+   "stroke": "#16a34a",
+   "text": "#0c5a29",
+   "color": "#16a34a"
+  },
+  "OSC12M": {
+   "label": "OSC12M",
+   "dash": "",
+   "badge": "",
+   "sample": "OSC12M",
+   "base": "#d97706",
+   "look": "light",
+   "fill": "#faecdc",
+   "stroke": "#d97706",
+   "text": "#774103",
+   "color": "#d97706"
+  },
+  "UI_BTN": {
+   "label": "UI_BTN",
+   "dash": "",
+   "badge": "",
+   "sample": "UI_BTN",
+   "base": "#9333ea",
+   "look": "light",
+   "fill": "#f0e2fc",
+   "stroke": "#9333ea",
+   "text": "#511c81",
+   "color": "#9333ea"
+  },
+  "FRAM": {
+   "label": "FRAM",
+   "dash": "",
+   "badge": "",
+   "sample": "FRAM",
+   "base": "#0d9488",
+   "look": "light",
+   "fill": "#ddf0ee",
+   "stroke": "#0d9488",
+   "text": "#07514b",
+   "color": "#0d9488"
+  },
+  "ESP-7": {
+   "label": "ESP-7",
+   "dash": "",
+   "badge": "",
+   "sample": "ESP-7",
+   "base": "#db2777",
+   "look": "light",
+   "fill": "#fae1ec",
+   "stroke": "#db2777",
+   "text": "#781541",
+   "color": "#db2777"
+  },
+  "JP4": {
+   "label": "JP4",
+   "dash": "",
+   "badge": "",
+   "sample": "JP4",
+   "base": "#4f46e5",
+   "look": "light",
+   "fill": "#e6e5fb",
+   "stroke": "#4f46e5",
+   "text": "#2b277e",
+   "color": "#4f46e5"
+  },
+  "JP2": {
+   "label": "JP2",
+   "dash": "",
+   "badge": "",
+   "sample": "JP2",
+   "base": "#65a30d",
+   "look": "light",
+   "fill": "#e9f2dd",
+   "stroke": "#65a30d",
+   "text": "#385a07",
+   "color": "#65a30d"
+  },
+  "NFC": {
+   "label": "NFC",
+   "dash": "",
+   "badge": "",
+   "sample": "NFC",
+   "base": "#eb14eb",
+   "look": "light",
+   "fill": "#fcdefc",
+   "stroke": "#eb14eb",
+   "text": "#810b81",
+   "color": "#eb14eb"
+  },
+  "LCD": {
+   "label": "LCD",
+   "dash": "",
+   "badge": "",
+   "sample": "LCD",
+   "base": "#26eb14",
+   "look": "light",
+   "fill": "#e1fcde",
+   "stroke": "#26eb14",
+   "text": "#15810b",
+   "color": "#26eb14"
+  }
+ },
+ "items": [
+  {
+   "id": "tdkqllw",
+   "type": "text",
+   "x": 60,
+   "y": 68,
+   "text": "GD32f103C8_hexa",
+   "size": 32,
+   "weight": "700"
+  },
+  {
+   "id": "t85ijpf",
+   "type": "text",
+   "x": 60,
+   "y": 98,
+   "text": "Pinout: port → function · grey = free / alternative functions",
+   "size": 16,
+   "color": "#6b7280"
+  },
+  {
+   "id": "lvfupaz",
+   "type": "legend",
+   "x": 60,
+   "y": 140,
+   "kinds": null,
+   "style": "tags"
+  },
+  {
+   "id": "c1k5ttn",
+   "type": "chip",
+   "x": 550,
+   "y": 380,
+   "w": 600,
+   "h": 600,
+   "body": "module",
+   "holes": true,
+   "ic": {
+    "show": true,
+    "title": "MCU",
+    "subtitle": "GD32f103CBT6"
+   },
+   "caption": "Module · U1",
+   "caption2": "",
+   "pinStyle": "tags",
+   "corner": 90,
+   "portW": 66,
+   "fnW": 128,
+   "numbers": true,
+   "pins": {
+    "left": [
+     {
+      "n": 1,
+      "port": "VBAT",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 2,
+      "port": "PC13",
+      "fn": "JP2.7",
+      "kind": "JP2",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 3,
+      "port": "PC14",
+      "fn": "JP2.8",
+      "kind": "JP2",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 4,
+      "port": "PC15",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 5,
+      "port": "PD0",
+      "fn": "OSC12IN",
+      "kind": "OSC12M",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 6,
+      "port": "PD1",
+      "fn": "OSC12OUT",
+      "kind": "OSC12M",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 7,
+      "port": "NRST",
+      "fn": "RST",
+      "kind": "prog",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 8,
+      "port": "Vss",
+      "fn": "Gnd",
+      "kind": "power",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 9,
+      "port": "Vdd",
+      "fn": "3V3",
+      "kind": "power",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 10,
+      "port": "PA0",
+      "fn": "WKUP BTN2",
+      "kind": "UI_BTN",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 11,
+      "port": "PA1",
+      "fn": "RST",
+      "kind": "ESP-7",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 12,
+      "port": "PA2",
+      "fn": "RX",
+      "kind": "ESP-7",
+      "badge": "",
+      "note": ""
+     }
+    ],
+    "bottom": [
+     {
+      "n": 13,
+      "port": "PA3",
+      "fn": "TX",
+      "kind": "ESP-7",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 14,
+      "port": "PA4",
+      "fn": "SCL",
+      "kind": "FRAM",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 15,
+      "port": "PA5",
+      "fn": "SDA",
+      "kind": "FRAM",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 16,
+      "port": "PA6",
+      "fn": "BTN1",
+      "kind": "UI_BTN",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 17,
+      "port": "PA7",
+      "fn": "JP4.2",
+      "kind": "JP4",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 18,
+      "port": "PB0",
+      "fn": "JP4.3",
+      "kind": "JP4",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 19,
+      "port": "PB1",
+      "fn": "JP4.4",
+      "kind": "JP4",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 20,
+      "port": "PB2",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 21,
+      "port": "PB10",
+      "fn": "LCD_DC",
+      "kind": "LCD",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 22,
+      "port": "PB11",
+      "fn": "LCD_SDA",
+      "kind": "LCD",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 23,
+      "port": "Vss",
+      "fn": "Gnd",
+      "kind": "power",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 24,
+      "port": "Vdd",
+      "fn": "3V3",
+      "kind": "power",
+      "badge": "",
+      "note": ""
+     }
+    ],
+    "right": [
+     {
+      "n": 36,
+      "port": "Vdd",
+      "fn": "Gnd",
+      "kind": "power",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 35,
+      "port": "Vss",
+      "fn": "3V3",
+      "kind": "power",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 34,
+      "port": "PA13",
+      "fn": "SWD",
+      "kind": "prog",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 33,
+      "port": "PA12",
+      "fn": "RF_MISO",
+      "kind": "NFC",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 32,
+      "port": "PA11",
+      "fn": "RF_CS",
+      "kind": "NFC",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 31,
+      "port": "PA10",
+      "fn": "JP4.6",
+      "kind": "JP4",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 30,
+      "port": "PA9",
+      "fn": "JP4.5",
+      "kind": "JP4",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 29,
+      "port": "PA8",
+      "fn": "RF_MOSI",
+      "kind": "NFC",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 28,
+      "port": "PB15",
+      "fn": "RF_SCK",
+      "kind": "NFC",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 27,
+      "port": "PB14",
+      "fn": "RF_RST",
+      "kind": "NFC",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 26,
+      "port": "PB13",
+      "fn": "LCD_CS",
+      "kind": "LCD",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 25,
+      "port": "PB12",
+      "fn": "LCD_SCK",
+      "kind": "LCD",
+      "badge": "",
+      "note": ""
+     }
+    ],
+    "top": [
+     {
+      "n": 48,
+      "port": "Vdd",
+      "fn": "Gnd",
+      "kind": "power",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 47,
+      "port": "Vss",
+      "fn": "3V3",
+      "kind": "power",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 46,
+      "port": "PB9",
+      "fn": "JP2.6",
+      "kind": "JP2",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 45,
+      "port": "PB8",
+      "fn": "JP2.5",
+      "kind": "JP2",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 44,
+      "port": "BOOT0",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 43,
+      "port": "PB7",
+      "fn": "JP2.4",
+      "kind": "JP2",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 42,
+      "port": "PB6",
+      "fn": "JP2.3",
+      "kind": "JP2",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 41,
+      "port": "PB5",
+      "fn": "JP2.2",
+      "kind": "JP2",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 40,
+      "port": "PB4",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 39,
+      "port": "PB3",
+      "fn": "JP2.1",
+      "kind": "JP2",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 38,
+      "port": "PA15",
+      "fn": "LCD_RST",
+      "kind": "LCD",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 37,
+      "port": "PA14",
+      "fn": "SWC",
+      "kind": "prog",
+      "badge": "",
+      "note": ""
+     }
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "x": 60,
+   "y": 190,
+   "text": "FRAM -  RC04V E1204B\nNFC  -  FM1701\nLCD  -  ST7735S (160*128,RGB565)",
+   "size": 16,
+   "color": "#1f2937",
+   "id": "tfh60h4"
+  }
+ ]
+}
