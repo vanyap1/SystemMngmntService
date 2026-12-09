@@ -49,13 +49,15 @@ Hovering a diagram in a page shows **Edit diagram**. Example: [Orange Pi 3B](har
 
 | In the editor | |
 |---|---|
-| `V` `B` `W` `C` `T` `L` | select, block, wire, chip, text, legend |
+| `V` `B` `W` `C` `K` `M` `T` `L` | select, block, wire, chip, connector, callout (label + arrow), text, legend |
+| `Ctrl+V` / drop an image | picture behind the diagram: scale, opacity; draw over it with callouts |
 | drag from block to block (Wire) | arrow attached to both blocks — it follows when they move |
 | click, click, … (Wire / Bus) | line corner by corner — ends on a block / port / line, or with double-click / `Enter`; `Backspace` drops the last corner, `Shift` = any angle |
 | drag a run of a selected wire | moves a horizontal run up / down, a vertical one left / right — ends stay attached |
 | start a wire on a line, or `Ctrl`-drag from it | branch: it takes the colour, width and dash of that line |
 | drop a wire end on a line | joins it (junction dot) |
 | double-click a wire / bend point | add / remove a bend point |
+| double-click a connector | pin table of the connector (pins in pin-number order); rows 1 / 2, vertical / horizontal, frame and key are in the properties |
 | double-click a chip | pin table — package 1 / 2 / 4 sides, total pin count (spread counterclockwise from pin 1, renumbered), paste rows from Excel (pin, port, function, kind, dir, note); *Save & close* writes the diagram |
 | Space-drag / right-drag, wheel | pan, zoom · `F` fit · `Alt` no snapping |
 | `Ctrl+D`, `Del`, `Ctrl+Z` / `Ctrl+Y`, `Ctrl+S` | duplicate, delete, undo / redo, save |

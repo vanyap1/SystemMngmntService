@@ -1,0 +1,183 @@
+{
+ "version": 1,
+ "title": "ARM_SWD",
+ "width": 1100,
+ "height": 560,
+ "background": "#fafaf9",
+ "grid": 10,
+ "kinds": {
+  "out": {
+   "label": "output",
+   "fill": "#1f2937",
+   "stroke": "#1f2937",
+   "text": "#ffffff",
+   "dash": "",
+   "badge": "OUT",
+   "sample": "OUT",
+   "color": "#1f2937"
+  },
+  "in": {
+   "label": "input",
+   "fill": "#ffffff",
+   "stroke": "#1f2937",
+   "text": "#1f2937",
+   "dash": "",
+   "badge": "IN",
+   "sample": "IN",
+   "color": "#374151"
+  },
+  "bus": {
+   "label": "bus / peripheral",
+   "fill": "#e7e5e4",
+   "stroke": "#a8a29e",
+   "text": "#292524",
+   "dash": "",
+   "badge": "",
+   "sample": "BUS",
+   "color": "#0e9488"
+  },
+  "pwr": {
+   "label": "power",
+   "fill": "#f6eeee",
+   "stroke": "#b08a8a",
+   "text": "#7a2e2e",
+   "dash": "",
+   "badge": "",
+   "sample": "5V",
+   "color": "#dc2626"
+  },
+  "pwm": {
+   "label": "PWM",
+   "fill": "#fbf6ee",
+   "stroke": "#a16a2a",
+   "text": "#7c4a12",
+   "dash": "5 3",
+   "badge": "PWM",
+   "sample": "PWM",
+   "color": "#d6157a"
+  },
+  "nc": {
+   "label": "wired, not in code",
+   "fill": "#6b7280",
+   "stroke": "#6b7280",
+   "text": "#ffffff",
+   "dash": "",
+   "badge": "—",
+   "sample": "NC",
+   "color": "#6b7280"
+  },
+  "free": {
+   "label": "free",
+   "fill": "#ffffff",
+   "stroke": "#d1d5db",
+   "text": "#9ca3af",
+   "dash": "",
+   "badge": "",
+   "sample": "FREE",
+   "color": "#9ca3af"
+  }
+ },
+ "items": [
+  {
+   "id": "tdkxngs",
+   "type": "text",
+   "x": 60,
+   "y": 68,
+   "text": "ARM_SWD",
+   "size": 32,
+   "weight": "700"
+  },
+  {
+   "id": "th1a2w9",
+   "type": "text",
+   "x": 60,
+   "y": 98,
+   "text": "Connector pinout: pin number → signal. Double-click the connector to edit the pins.",
+   "size": 16,
+   "color": "#6b7280"
+  },
+  {
+   "id": "lyqq6dd",
+   "type": "legend",
+   "x": 60,
+   "y": 140,
+   "kinds": null,
+   "style": "tags"
+  },
+  {
+   "id": "crhffiv",
+   "type": "conn",
+   "x": 500,
+   "y": 260,
+   "rows": 2,
+   "orient": "v",
+   "frame": true,
+   "key": "left",
+   "numbering": "zigzag",
+   "title": "ARM 6pin SWD",
+   "subtitle": "2×3 header, 2.54 mm",
+   "numbers": true,
+   "portW": 66,
+   "fnW": 110,
+   "layout": 1,
+   "pins": {
+    "left": [
+     {
+      "n": 1,
+      "port": "NC",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 2,
+      "port": "GND",
+      "fn": "GND",
+      "kind": "pwr",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 3,
+      "port": "SWCLK",
+      "fn": "SWCLK",
+      "kind": "bus",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 4,
+      "port": "RESET",
+      "fn": "RESET",
+      "kind": "bus",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 5,
+      "port": "SWDAT",
+      "fn": "SWDAT",
+      "kind": "bus",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 6,
+      "port": "VTG",
+      "fn": "VTG",
+      "kind": "pwr",
+      "badge": "",
+      "note": ""
+     }
+    ],
+    "right": [],
+    "top": [],
+    "bottom": []
+   },
+   "w": 76,
+   "h": 106
+  }
+ ],
+ "catalog": "connector"
+}

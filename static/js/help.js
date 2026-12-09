@@ -157,9 +157,9 @@ const Help = {
                 `<button class="btn-icon hp-dg-clone" data-clone-diagram="${esc(d.name)}" title="Clone into this group under a new name"><i class="fa-regular fa-clone"></i></button></div>`;
         };
         const empty = (tpl, text) => `<div class="hp-doc hp-dg-empty" data-new-diagram="${esc(tpl)}"><i class="fa-solid fa-plus"></i><span>${esc(text)}</span></div>`;
-        const NEW = { station: 'station', assembly: 'comp:jig', bus: 'bus:prog', component: 'comp:custom', uut: 'comp:dut', diagram: 'block' };
+        const NEW = { station: 'station', assembly: 'comp:jig', bus: 'bus:prog', component: 'comp:custom', uut: 'comp:dut', diagram: 'pinout', connector: 'connector' };
         const EMPTY = { station: 'New test station', assembly: 'New jig', bus: 'New bus-level module', component: 'New component',
-                        uut: 'New UUT (DUT symbol)', diagram: 'New pinout / block diagram' };
+                        uut: 'New UUT (DUT symbol)', diagram: 'New pinout / block diagram', connector: 'New connector pinout' };
         let inner = '';
         for (const [key, c] of Object.entries(R.CATALOGS)) {
             const items = list.filter(d => (R.CATALOGS[d.catalog] ? d.catalog : 'diagram') === key);
@@ -1139,6 +1139,7 @@ const Help = {
             ? '<i class="fa-solid fa-file-circle-plus text-ok"></i> New document'
             : '<i class="fa-solid fa-i-cursor text-ok"></i> Rename / move';
         document.getElementById('hp-f-title-row').hidden = mode !== 'new';
+        document.getElementById('hp-f-name-row').hidden = mode === 'new';      // a new page is named after its title
         document.getElementById('hp-f-submit').textContent = mode === 'new' ? 'Create' : 'Rename';
         document.getElementById('hp-folders').innerHTML = this._folders().map(f => `<option value="${esc(f)}">`).join('');
         document.getElementById('hp-f-title').value = title;
@@ -1164,6 +1165,16 @@ const Help = {
     closeDocModal() { document.getElementById('hp-doc-overlay').classList.remove('open'); },
 
     submitDocModal() {
+        if (this._docModal.mode === 'new') {
+            const title = document.getElementById('hp-f-title').value.trim();
+            if (!title) return toast('Enter a title', true);
+            const folder = document.getElementById('hp-f-folder').value.trim().replace(/^\/+|\/+$/g, '');
+            const have = new Set(this.docs.map(d => d.path.toLowerCase()));
+            const base = this._slugName(title) || 'new-document';
+            let name = base, k = 2;
+            while (have.has(((folder ? folder + '/' : '') + name + '.md').toLowerCase())) name = `${base}-${k++}`;
+            document.getElementById('hp-f-name').value = name;
+        }
         const path = this._docModalPath();
         if (!path) return toast('Enter a file name', true);
         if (this._docModal.mode === 'new') {

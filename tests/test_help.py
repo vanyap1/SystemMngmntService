@@ -268,11 +268,39 @@ class Diagrams(unittest.TestCase):
                  ({'items': [{'type': 'unit', 'master': True, 'category': 'mux'}, unit]}, 'assembly'),
                  ({'items': [{'type': 'unit', 'master': True, 'category': 'station'}, unit]}, 'station'),
                  ({'items': [unit]}, 'station'),
+                 ({'items': [{'type': 'conn', 'pins': {'left': []}}]}, 'connector'),
+                 ({'items': [{'type': 'conn'}, unit]}, 'station'),
                  ({'catalog': 'component', 'items': [unit]}, 'component'),
                  ({'catalog': 'bogus', 'items': []}, 'diagram')]
         for data, want in cases:
             with self.subTest(data=data):
                 self.assertEqual(dg.catalog(data), want)
+
+    def test_connector_is_library_component(self):
+        from core import diagrams as dg
+        data = {'title': 'ARM', 'items': [{'type': 'conn', 'title': 'J1', 'pins': {'left': [{'port': 'A'}, {'port': 'B'}]}}]}
+        self.assertEqual(dg._component(data), {'category': 'connector', 'title': 'J1', 'ports': 2, 'detail': 'pins'})
+        self.assertIsNone(dg._component({'items': []}))
+
+    def test_diagram_images(self):
+        import io
+        png = b'\x89PNG\r\n\x1a\n' + b'0' * 40
+        r = self.c.post('/api/help/diagram/image', data={'file': (io.BytesIO(png), 'x.png')}, content_type='multipart/form-data')
+        self.assertEqual(r.status_code, 200)
+        name = r.get_json()['name']
+        self.assertRegex(name, r'^[0-9a-f]{16}\.png$')
+        again = self.c.post('/api/help/diagram/image', data={'file': (io.BytesIO(png), 'y.png')}, content_type='multipart/form-data')
+        self.assertEqual(again.get_json()['name'], name)               # same picture = same file
+        got = self.c.get('/api/help/diagram/image/' + name)
+        self.assertEqual((got.status_code, got.data), (200, png))
+        self.assertIn('sandbox', got.headers['Content-Security-Policy'])
+        for bad in (b'<svg xmlns="http://www.w3.org/2000/svg"/>', b'not an image'):
+            r = self.c.post('/api/help/diagram/image', data={'file': (io.BytesIO(bad), 'x.png')}, content_type='multipart/form-data')
+            self.assertEqual(r.status_code, 400)
+        self.assertEqual(self.c.get('/api/help/diagram/image/../../x.png').status_code, 404)
+        self.assertEqual(self.c.get('/api/help/diagram/image/ffffffffffffffff.png').status_code, 404)
+        self.assertEqual([d['name'] for d in self.c.get('/api/help/diagrams').get_json()['items']
+                          if d['name'] == 'images'], [])              # the folder is not a diagram
 
     def test_page_has_editor(self):
         html = self.c.get('/help').get_data(as_text=True)

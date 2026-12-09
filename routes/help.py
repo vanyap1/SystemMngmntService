@@ -136,6 +136,27 @@ def api_diagram():
     return Response(json.dumps(d, ensure_ascii=False), mimetype='application/json')
 
 
+@bp.route('/api/help/diagram/image', methods=['POST'])
+@login_required
+def api_diagram_image_upload():
+    """Multipart ``file``: a picture pasted into a diagram; stored once under its hash."""
+    f = request.files.get('file')
+    if not f:
+        return jsonify({'error': 'No file'}), 400
+    return jsonify({'name': diagrams.save_image(f.read(diagrams.MAX_IMAGE + 1))})
+
+
+@bp.route('/api/help/diagram/image/<name>')
+@login_required
+def api_diagram_image(name):
+    full = diagrams.image_file(name)
+    if not full:
+        return 'Not found', 404
+    resp = send_file(full, mimetype=mimetypes.guess_type(full)[0] or 'application/octet-stream', max_age=0)
+    resp.headers.update(_RAW_HEADERS)
+    return resp
+
+
 @bp.route('/api/help/diagram/create', methods=['POST'])
 @login_required
 def api_diagram_create():

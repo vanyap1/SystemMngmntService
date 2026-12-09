@@ -1,0 +1,257 @@
+{
+ "version": 1,
+ "title": "STLINK V2 ISO",
+ "width": 1100,
+ "height": 560,
+ "background": "#fafaf9",
+ "grid": 10,
+ "kinds": {
+  "bus": {
+   "label": "bus / peripheral",
+   "fill": "#e7e5e4",
+   "stroke": "#a8a29e",
+   "text": "#292524",
+   "dash": "",
+   "badge": "",
+   "sample": "BUS",
+   "color": "#0e9488"
+  },
+  "free": {
+   "label": "free",
+   "fill": "#ffffff",
+   "stroke": "#d1d5db",
+   "text": "#9ca3af",
+   "dash": "",
+   "badge": "",
+   "sample": "FREE",
+   "color": "#9ca3af"
+  },
+  "pwr": {
+   "label": "pwr",
+   "dash": "",
+   "badge": "",
+   "sample": "PWR",
+   "base": "#e20303",
+   "look": "light",
+   "fill": "#fbdcdc",
+   "stroke": "#e20303",
+   "text": "#7c0202",
+   "color": "#e20303"
+  }
+ },
+ "items": [
+  {
+   "id": "t5te5uu",
+   "type": "text",
+   "x": 30,
+   "y": 38,
+   "text": "STLINK V2 ISO",
+   "size": 32,
+   "weight": "700"
+  },
+  {
+   "id": "t5s9lgc",
+   "type": "text",
+   "x": 30,
+   "y": 68,
+   "text": "Connector pinout: pin number → signal. Double-click the connector to edit the pins.",
+   "size": 16,
+   "color": "#6b7280"
+  },
+  {
+   "id": "lbvrmw5",
+   "type": "legend",
+   "x": 40,
+   "y": 100,
+   "kinds": null,
+   "style": "tags"
+  },
+  {
+   "id": "calue6y",
+   "type": "conn",
+   "x": 490,
+   "y": 180,
+   "rows": 2,
+   "orient": "v",
+   "frame": true,
+   "key": "left",
+   "numbering": "zigzag",
+   "title": "J1 · Debug",
+   "subtitle": "2×5 header, 1.27 mm",
+   "numbers": true,
+   "portW": 66,
+   "fnW": 110,
+   "layout": 1,
+   "pins": {
+    "left": [
+     {
+      "n": 1,
+      "port": "VAPP",
+      "fn": "VAPP",
+      "kind": "pwr",
+      "badge": "",
+      "note": "Target VCC"
+     },
+     {
+      "n": 2,
+      "port": "VAPP",
+      "fn": "VAPP",
+      "kind": "pwr",
+      "badge": "",
+      "note": "Target VCC"
+     },
+     {
+      "n": 3,
+      "port": "TRST",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 4,
+      "port": "GND",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 5,
+      "port": "TDI",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 6,
+      "port": "GND",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 7,
+      "port": "TMS",
+      "fn": "SWD",
+      "kind": "bus",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 8,
+      "port": "GND",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 9,
+      "port": "TCK",
+      "fn": "SWC",
+      "kind": "bus",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 10,
+      "port": "GND",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 11,
+      "port": "nc",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 12,
+      "port": "GND",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 13,
+      "port": "TDO/SWO",
+      "fn": "SWO",
+      "kind": "bus",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 14,
+      "port": "GND",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 15,
+      "port": "NRST",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 16,
+      "port": "GND",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 17,
+      "port": "nc",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 18,
+      "port": "GND",
+      "fn": "GND",
+      "kind": "pwr",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 19,
+      "port": "VDO",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": "VDD (3.3 V)"
+     },
+     {
+      "n": 20,
+      "port": "GND",
+      "fn": "GND",
+      "kind": "pwr",
+      "badge": "",
+      "note": ""
+     }
+    ],
+    "right": [],
+    "top": [],
+    "bottom": []
+   },
+   "w": 76,
+   "h": 316
+  }
+ ],
+ "catalog": "connector"
+}

@@ -10,9 +10,11 @@ are kept in sync on rename and reported by ``used_in()``.
 
 Catalogs (sidebar groups, the files stay flat): ``station`` (a whole test station), ``assembly`` (a jig / board
 built of units), ``bus`` (bus-level module: one port per interface), ``uut`` (products under test: a DUT symbol),
-``component`` (instrument, mux, relay… = a symbol only) and ``diagram`` (pinouts, block diagrams).
+``component`` (instrument, mux, relay… = a symbol only), ``diagram`` (pinouts, block diagrams) and ``connector``
+(pin header / IDC pinouts).
 ``data["catalog"]`` sets it explicitly, otherwise ``catalog()`` derives it from the content.
 """
+import hashlib
 import json
 import os
 import re
@@ -24,6 +26,52 @@ DIR = 'diagrams'
 MAX_JSON = 4 * 1024 * 1024
 MAX_SVG = 8 * 1024 * 1024
 _NAME = re.compile(r'^[\w][\w.-]{0,79}$')
+
+# Pictures pasted into diagrams (background images to draw over): help_dir/diagrams/images/<hash>.<ext>
+IMAGES = 'images'
+MAX_IMAGE = 10 * 1024 * 1024
+_IMAGE_NAME = re.compile(r'^[0-9a-f]{16}\.(png|jpg|webp|gif)$')
+
+
+def images_folder():
+    return os.path.join(folder(), IMAGES)
+
+
+def _image_ext(data):
+    """File extension by the magic bytes (the content decides, never the client's name; no SVG)."""
+    if data.startswith(b'\x89PNG\r\n\x1a\n'):
+        return 'png'
+    if data.startswith(b'\xff\xd8\xff'):
+        return 'jpg'
+    if data[:4] == b'RIFF' and data[8:12] == b'WEBP':
+        return 'webp'
+    if data[:6] in (b'GIF87a', b'GIF89a'):
+        return 'gif'
+    return None
+
+
+def save_image(data):
+    """Store a picture under a content hash (the same picture is stored once); returns its file name."""
+    if len(data) > MAX_IMAGE:
+        raise DocError(f'Image too large (max {MAX_IMAGE // 1048576} MB)', 413)
+    ext = _image_ext(data)
+    if not ext:
+        raise DocError('Not a PNG / JPEG / WebP / GIF image')
+    name = hashlib.sha256(data).hexdigest()[:16] + '.' + ext
+    os.makedirs(images_folder(), exist_ok=True)
+    full = os.path.join(images_folder(), name)
+    if not os.path.isfile(full):
+        with open(full, 'wb') as f:
+            f.write(data)
+    return name
+
+
+def image_file(name):
+    """Path of a stored picture, or None."""
+    if not _IMAGE_NAME.match(name or ''):
+        return None
+    full = os.path.join(images_folder(), name)
+    return full if os.path.isfile(full) else None
 
 
 def folder():
@@ -59,15 +107,27 @@ def _master(data):
     return None
 
 
+def _conn(data):
+    for it in (data.get('items') or []) if isinstance(data, dict) else []:
+        if isinstance(it, dict) and it.get('type') == 'conn':
+            return it
+    return None
+
+
 def _component(data):
     m = _master(data)
-    if m is None:
-        return None
+    if m is None:                       # a connector pinout is a library component too (ports = its pins)
+        c = _conn(data)
+        if c is None:
+            return None
+        pins = (c.get('pins') or {}).get('left') or []
+        return {'category': 'connector', 'title': str(c.get('title') or data.get('title') or ''),
+                'ports': len(pins), 'detail': 'pins'}
     return {'category': str(m.get('category') or 'custom'), 'title': str(m.get('title') or ''),
             'ports': len(m.get('ports') or []), 'detail': 'bus' if m.get('detail') == 'bus' else 'pins'}
 
 
-CATALOGS = ('station', 'assembly', 'bus', 'component', 'uut', 'diagram')
+CATALOGS = ('station', 'assembly', 'bus', 'component', 'uut', 'diagram', 'connector')
 
 
 def catalog(data):
@@ -87,6 +147,8 @@ def catalog(data):
         if units or m.get('category') == 'jig':
             return 'assembly'
         return 'bus' if m.get('detail') == 'bus' else 'component'
+    if not units and any(isinstance(it, dict) and it.get('type') == 'conn' for it in data.get('items') or []):
+        return 'connector'
     return 'station' if units else 'diagram'
 
 

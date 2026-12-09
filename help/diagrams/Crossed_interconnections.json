@@ -1,0 +1,534 @@
+{
+ "version": 1,
+ "title": "Crossed interconnections",
+ "width": 1800,
+ "height": 1100,
+ "background": "#fafaf9",
+ "grid": 10,
+ "kinds": {
+  "bus": {
+   "label": "bus / peripheral",
+   "fill": "#e7e5e4",
+   "stroke": "#a8a29e",
+   "text": "#292524",
+   "dash": "",
+   "badge": "",
+   "sample": "BUS",
+   "color": "#0e9488"
+  },
+  "pwr": {
+   "label": "power",
+   "fill": "#f6eeee",
+   "stroke": "#b08a8a",
+   "text": "#7a2e2e",
+   "dash": "",
+   "badge": "",
+   "sample": "5V",
+   "color": "#dc2626"
+  },
+  "free": {
+   "label": "free",
+   "fill": "#ffffff",
+   "stroke": "#d1d5db",
+   "text": "#9ca3af",
+   "dash": "",
+   "badge": "",
+   "sample": "FREE",
+   "color": "#9ca3af"
+  }
+ },
+ "items": [
+  {
+   "id": "ihkeqn1",
+   "type": "image",
+   "src": "6f8db519d7ba1b95.png",
+   "x": 1190,
+   "y": 713.695652173913,
+   "w": 480,
+   "h": 291.304347826087,
+   "opacity": 100,
+   "nat": [
+    552,
+    335
+   ]
+  },
+  {
+   "id": "i7xi9ip",
+   "type": "image",
+   "src": "3917adfd899facee.png",
+   "x": 250,
+   "y": 750,
+   "w": 547,
+   "h": 260,
+   "opacity": 100,
+   "nat": [
+    547,
+    260
+   ]
+  },
+  {
+   "id": "tnxlfih",
+   "type": "text",
+   "x": 60,
+   "y": 68,
+   "text": "Crossed interconnections",
+   "size": 32,
+   "weight": "700"
+  },
+  {
+   "id": "tlracxp",
+   "type": "text",
+   "x": 60,
+   "y": 98,
+   "text": "How to connect CrossedIV for bootloader programming to the tool",
+   "size": 16,
+   "color": "#6b7280"
+  },
+  {
+   "id": "beyyfe9",
+   "type": "block",
+   "x": 40,
+   "y": 130,
+   "w": 1720,
+   "h": 900,
+   "title": "--",
+   "lines": [],
+   "style": "plain",
+   "stroke": "#9ca3af",
+   "dashed": true,
+   "radius": 14
+  },
+  {
+   "id": "cquknzn",
+   "type": "conn",
+   "x": 510,
+   "y": 400,
+   "rows": 2,
+   "orient": "v",
+   "frame": true,
+   "key": "left",
+   "numbering": "zigzag",
+   "title": "ST-LINK/V2",
+   "subtitle": "",
+   "numbers": true,
+   "portW": 66,
+   "fnW": 110,
+   "layout": 1,
+   "pins": {
+    "left": [
+     {
+      "n": 1,
+      "port": "VAPP",
+      "fn": "VAPP",
+      "kind": "pwr",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 2,
+      "port": "VAPP",
+      "fn": "VAPP",
+      "kind": "pwr",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 3,
+      "port": "TRST",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 4,
+      "port": "GND",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 5,
+      "port": "TDI",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 6,
+      "port": "GND",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 7,
+      "port": "TMS",
+      "fn": "SWD",
+      "kind": "bus",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 8,
+      "port": "GND",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 9,
+      "port": "TCK",
+      "fn": "SWC",
+      "kind": "bus",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 10,
+      "port": "GND",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 11,
+      "port": "nc",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 12,
+      "port": "GND",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 13,
+      "port": "TDO/SWO",
+      "fn": "SWO",
+      "kind": "bus",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 14,
+      "port": "GND",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 15,
+      "port": "NRST",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 16,
+      "port": "GND",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 17,
+      "port": "nc",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 18,
+      "port": "GND",
+      "fn": "GND",
+      "kind": "pwr",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 19,
+      "port": "VDO",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": "VDD (3.3 V)"
+     },
+     {
+      "n": 20,
+      "port": "GND",
+      "fn": "GND",
+      "kind": "pwr",
+      "badge": "",
+      "note": ""
+     }
+    ],
+    "right": [],
+    "top": [],
+    "bottom": []
+   },
+   "w": 76,
+   "h": 316
+  },
+  {
+   "id": "cqijdcm",
+   "type": "conn",
+   "x": 1200,
+   "y": 470,
+   "rows": 2,
+   "orient": "v",
+   "frame": true,
+   "key": "left",
+   "numbering": "zigzag",
+   "title": "CrossedIV ISP",
+   "subtitle": "",
+   "numbers": true,
+   "portW": 66,
+   "fnW": 110,
+   "layout": 1,
+   "pins": {
+    "left": [
+     {
+      "n": 1,
+      "port": "NC",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 2,
+      "port": "GND",
+      "fn": "GND",
+      "kind": "pwr",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 3,
+      "port": "SWCLK",
+      "fn": "SWCLK",
+      "kind": "bus",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 4,
+      "port": "RESET",
+      "fn": "RESET",
+      "kind": "bus",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 5,
+      "port": "SWDAT",
+      "fn": "SWDAT",
+      "kind": "bus",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 6,
+      "port": "Vcc",
+      "fn": "3V3",
+      "kind": "pwr",
+      "badge": "",
+      "note": ""
+     }
+    ],
+    "right": [],
+    "top": [],
+    "bottom": []
+   },
+   "w": 76,
+   "h": 106
+  },
+  {
+   "id": "wvuepng",
+   "type": "wire",
+   "from": {
+    "id": "cquknzn",
+    "pin": 6
+   },
+   "to": {
+    "id": "cqijdcm",
+    "pin": 4
+   },
+   "route": "ortho",
+   "arrow": "end",
+   "label": "",
+   "via": [
+    [
+     120,
+     513
+    ],
+    [
+     120,
+     240
+    ],
+    [
+     880,
+     240
+    ],
+    [
+     880,
+     553
+    ]
+   ]
+  },
+  {
+   "id": "w2ckgc8",
+   "type": "wire",
+   "from": {
+    "id": "cquknzn",
+    "pin": 0
+   },
+   "to": {
+    "id": "cqijdcm",
+    "pin": 5
+   },
+   "route": "ortho",
+   "arrow": "end",
+   "label": "",
+   "via": [
+    [
+     180,
+     423
+    ],
+    [
+     180,
+     310
+    ],
+    [
+     1620,
+     310
+    ],
+    [
+     1620,
+     553
+    ]
+   ]
+  },
+  {
+   "id": "wkgrs4b",
+   "type": "wire",
+   "from": {
+    "id": "cquknzn",
+    "pin": 8
+   },
+   "to": {
+    "id": "cqijdcm",
+    "pin": 2
+   },
+   "route": "ortho",
+   "arrow": "end",
+   "label": "",
+   "via": [
+    [
+     90,
+     543
+    ],
+    [
+     90,
+     210
+    ],
+    [
+     910,
+     210
+    ],
+    [
+     910,
+     523
+    ]
+   ]
+  },
+  {
+   "id": "w4ddt7s",
+   "type": "wire",
+   "from": {
+    "id": "cquknzn",
+    "pin": 2
+   },
+   "to": {
+    "id": "cqijdcm",
+    "pin": 3
+   },
+   "route": "ortho",
+   "arrow": "end",
+   "label": "",
+   "via": [
+    [
+     150,
+     453
+    ],
+    [
+     150,
+     280
+    ],
+    [
+     1590,
+     280
+    ],
+    [
+     1590,
+     523
+    ]
+   ]
+  },
+  {
+   "id": "w1p5xp9",
+   "type": "wire",
+   "from": {
+    "id": "cquknzn",
+    "pin": 17
+   },
+   "to": {
+    "id": "cqijdcm",
+    "pin": 1
+   },
+   "route": "ortho",
+   "arrow": "end",
+   "label": "",
+   "via": [
+    [
+     1560,
+     663
+    ],
+    [
+     1560,
+     493
+    ]
+   ]
+  },
+  {
+   "id": "c5obflv",
+   "type": "callout",
+   "x": 1190,
+   "y": 880,
+   "text": "PIN1",
+   "size": 14,
+   "color": "#00ff6e",
+   "fill": "#b6afaf",
+   "tx": 1340,
+   "ty": 940,
+   "arrow": true,
+   "marker": "ring"
+  }
+ ],
+ "catalog": "station"
+}

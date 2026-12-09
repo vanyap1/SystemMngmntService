@@ -266,3 +266,7 @@ UI/.run/
 
 # local settings of each host (passwords, cameras); shared defaults: config.base.json
 config.json
+
+# Documentation (help/) is synced with the repository as is: pages, images, attachments, diagrams and their pictures.
+# The generic patterns above (*.log, *.bak, lib/, logs/ …) must never hide anything inside it.
+!help/**

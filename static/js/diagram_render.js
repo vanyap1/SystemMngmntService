@@ -13,6 +13,16 @@
               pinStyle: tags|simple, corner (left/right margin), corner2 (top/bottom), portW, fnW, numbers,
               layout: 1|2|4 (sides with pins, editor only; missing = derived from the pins),
               pins: { left|right|top|bottom: [{ n, port, fn, kind, badge, note }] } }
+     conn   { x, y, w, h (frame size, computed by connGeom — the editor keeps it in sync), title, subtitle,
+              rows: 1|2, orient: v|h (vertical | horizontal), frame (border), key: none|left|right|top|bottom (notch of the frame),
+              numbering: zigzag (1,2 / 3,4… IDC) | around (1…n down, then back up, like a DIP), side1: start|end (labels of a single row),
+              portW, fnW, numbers, pins: { left: [{ n, port, fn, kind, badge, note }] }  — the pins in pin-number order,
+              stored under `left` so the chip pin table edits them (layout 1 side) }
+     image  { x, y, w, h, src ("<hash>.png" in help/diagrams/images/, served by /api/help/diagram/image/<src>), opacity (percent, 100),
+              locked (clicks go through it) } — a picture pasted into the editor, drawn behind; the exported SVG embeds it
+              as a data URI (DiagramRender.imageData[src], filled by the editor) so it also shows inside <img>.
+     callout { x, y (label top-left), text, size, color, fill, tx, ty (the point it shows), arrow, marker: none|ring|dot }
+              — a label with an arrow to a point (and a ring / dot on it) to draw over pictures and diagrams.
      wire   { from, to: {id, side, t} | {x, y},  via: [[x, y]], route: ortho|straight, label, labelDx, labelDy,
               arrow: end|start|both|none, dashed, color, width, labelSize,
               line: bus (thick double line, default width 5), busWidth ("8", "SWD": slash mark + text near the start),
@@ -25,7 +35,7 @@
             the port it starts from (else the port it ends on, else the line it taps); ports adopt the wire colour.
             With `via` and route ortho, consecutive points that are not aligned get an elbow (wire stays orthogonal
             when the things it is attached to move).
-   Optional doc.catalog: station|assembly|bus|component|uut|diagram (sidebar group; derived from the content when absent).
+   Optional doc.catalog: station|assembly|bus|component|uut|diagram|connector (sidebar group; derived from the content when absent).
      legend { x, y, source: kinds|ports, kinds: [keys] | null (= used ones), style: tags|swatch, size }
      unit   { x, y, w, h, category (CATEGORIES key), title, subtitle, des (designator, e.g. MUX1),
               ports: [{ name, type (PORT_TYPES key), side: left|right|top|bottom, note }],
@@ -33,7 +43,8 @@
                                         that diagram's symbol (refreshed by the editor), des/subtitle/size are own;
               master: true, prefix    – the symbol of this diagram = it is a library component (one per diagram),
               detail: pins|bus        – master only: pin level (every signal) or bus level (one port per interface) }
-   Wire ends attach to a block/chip side {id, side, t} or to a unit port {id, port: "<name>"}.
+   Wire ends attach to a block/chip side {id, side, t}, to a unit port {id, port: "<name>"} or to a connector pin {id, pin: <index>}
+   (anchor = just outside the pin; the labels are drawn above the wires, connLabels).
    Ports of a side are placed in list order (left/right: top → bottom, top/bottom: left → right), PORT_PITCH apart.
    ========================================================================== */
 
@@ -71,6 +82,7 @@ const DiagramRender = {
         iso:     { label: 'Isolator',     prefix: 'ISO',  color: '#c026d3', icon: '<rect x="3" y="7" width="26" height="18" rx="2"/><path d="M16 4v24" stroke-dasharray="3 2.5"/><path d="M6 16h6M9.5 13l3 3-3 3M20 16h6M23.5 13l3 3-3 3"/>' },
         jig:     { label: 'Test jig',     prefix: 'JIG',  color: '#57534e', icon: '<rect x="4" y="4" width="24" height="5" rx="1"/><path d="M9 9v10M16 9v12M23 9v10"/><rect x="3" y="22" width="26" height="6" rx="1"/>' },
         station: { label: 'Test station', prefix: 'ST',   color: '#1f2937', icon: '<rect x="6" y="3" width="20" height="26" rx="1.5"/><path d="M6 11h20M6 19h20"/><circle cx="10" cy="7" r="1"/><circle cx="10" cy="15" r="1"/><circle cx="10" cy="23" r="1"/>' },
+        connector: { label: 'Connector', prefix: 'J',  color: '#92400e', icon: '<rect x="3" y="8" width="26" height="16" rx="2"/><circle cx="9" cy="13" r="1.6"/><circle cx="16" cy="13" r="1.6"/><circle cx="23" cy="13" r="1.6"/><circle cx="9" cy="19" r="1.6"/><circle cx="16" cy="19" r="1.6"/><circle cx="23" cy="19" r="1.6"/>' },
         custom:  { label: 'Other',        prefix: 'U',    color: '#6b7280', icon: '<path d="M16 4l11 6v12l-11 6-11-6V10z"/><path d="M5 10l11 6 11-6M16 16v12"/>' },
     },
 
@@ -96,6 +108,7 @@ const DiagramRender = {
         component: { label: 'Components (pin level)', icon: 'fa-cube',        hint: 'every signal: instruments, programmers, controllers, mux, relays…' },
         uut:       { label: 'UUT (products)',     icon: 'fa-box-open',        hint: 'products under test (DUT symbols)' },
         diagram:   { label: 'Pinouts & diagrams', icon: 'fa-diagram-project', hint: 'pinouts and block diagrams' },
+        connector: { label: 'Connector pinouts',  icon: 'fa-plug',            hint: 'pin headers / IDC connectors: numbered pins with labels, optional frame and key' },
     },
 
     /** Sub-groups of the Components catalog (sidebar, library popover) by symbol category. */
@@ -105,7 +118,7 @@ const DiagramRender = {
         interfaces:  { label: 'Interfaces, hubs & isolation', icon: 'fa-plug', cats: ['adapter', 'hub', 'iso'] },
         control:     { label: 'Control & IO', icon: 'fa-microchip',   cats: ['pc', 'ctrl', 'io'] },
         switching:   { label: 'Switching',    icon: 'fa-shuffle',     cats: ['mux', 'relay'] },
-        other:       { label: 'Other',        icon: 'fa-shapes',      cats: ['custom', 'dut', 'jig', 'station'] },
+        other:       { label: 'Other',        icon: 'fa-shapes',      cats: ['custom', 'connector', 'dut', 'jig', 'station'] },
     },
 
     componentGroup(cat) {
@@ -122,7 +135,41 @@ const DiagramRender = {
             if (units || m.category === 'jig') return 'assembly';
             return m.detail === 'bus' ? 'bus' : 'component';
         }
+        if (!units && items.some(i => i.type === 'conn')) return 'connector';
         return units ? 'station' : 'diagram';
+    },
+
+    /** Port type of a connector pin (PORT_TYPES key) from its kind and names. */
+    connPinType(p) {
+        const label = String(p.port || p.fn || '').trim(), fn = String(p.fn || p.port || '').trim();
+        if (/^(a?gnd|vss|0v|gnd\w*)$/i.test(fn) || /^(a?gnd|vss)$/i.test(label)) return 'gnd';
+        if (p.kind === 'pwr' || /^(\d+v\d*|vcc|vdd|vbat|vin|vbus|[+-]\d+v?)$/i.test(fn)) return 'pwr';
+        return ['in', 'out', 'bus'].includes(p.kind) ? p.kind : 'io';
+    },
+
+    /** Wire anchors of a connector's pins: [{x, y (just outside the frame), far (end of the label, for hit tests), side (outward), pad: {x, y}}] indexed by pin. */
+    connPins(c) {
+        const g = this.connGeom(c), pins = (c.pins && c.pins.left) || [];
+        return g.pads.map(pos => {
+            const d = g.dir(pos.row), r = this.CONN_PITCH / 2 + this.CONN_MARGIN + this.CONN_LEAD, f = this._connReach(c, pins[pos.i] || {});
+            return { x: pos.x + d[0] * r, y: pos.y + d[1] * r, far: { x: pos.x + d[0] * f, y: pos.y + d[1] * f }, pad: { x: pos.x, y: pos.y },
+                     side: d[0] < 0 ? 'left' : d[0] > 0 ? 'right' : d[1] < 0 ? 'top' : 'bottom' };
+        });
+    },
+
+    /** Library symbol of a connector pinout: a unit whose ports are the pins (odd pins left, even right on 2 rows).
+     *  Port name = "<pin number> <port label>" (stable per pin); type from the pin kind / name. */
+    connSymbol(items) {
+        const c = (items || []).find(i => i.type === 'conn');
+        if (!c) return null;
+        const rows = c.rows === 1 ? 1 : 2;
+        const ports = ((c.pins && c.pins.left) || []).map((p, i) => {
+            const label = String(p.port || p.fn || '').trim(), fn = String(p.fn || p.port || '').trim();
+            const type = this.connPinType(p);
+            const n = p.n !== '' && p.n != null ? p.n : i + 1;
+            return { name: (n + ' ' + label).trim(), type, side: rows === 2 && i % 2 ? 'right' : 'left', note: p.note || '' };
+        });
+        return { type: 'unit', master: true, category: 'connector', prefix: 'J', title: c.title || '', subtitle: c.subtitle || '', ports };
     },
 
     BLOCK_STYLES: {
@@ -140,7 +187,7 @@ const DiagramRender = {
 
     newDoc(title) {
         return { version: 1, title: title || 'Diagram', width: 1600, height: 1000, background: '#fafaf9', grid: 10,
-                 kinds: JSON.parse(JSON.stringify(this.DEFAULT_KINDS)), items: [] };
+                 kinds: { pwr: Object.assign({}, this.DEFAULT_KINDS.pwr), free: Object.assign({}, this.DEFAULT_KINDS.free) }, items: [] };   // more kinds: added by the user
     },
 
     kind(doc, key) {
@@ -171,6 +218,11 @@ const DiagramRender = {
                 const pp = this.portPositions(it).find(q => q.port.name === end.port);
                 if (pp) return { x: pp.tx, y: pp.ty, side: pp.side };
                 return { x: it.x, y: it.y + it.h / 2, side: 'left' };     // port gone: left middle
+            }
+            if (it && it.type === 'conn' && end.pin != null) {
+                const q = this.connPins(it)[end.pin];
+                if (q) return { x: q.x, y: q.y, side: q.side };
+                return { x: it.x + it.w / 2, y: it.y + it.h / 2, side: 'left' };      // pin gone
             }
             if (it && it.w != null) {
                 const t = end.t == null ? 0.5 : end.t;
@@ -364,7 +416,7 @@ const DiagramRender = {
         const W = doc.width, H = doc.height;
         return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">\n` +
                `<rect width="${W}" height="${H}" fill="${this.esc(doc.background || '#ffffff')}"/>\n` +
-               this.renderItems(doc, {}) + '\n</svg>\n';
+               this.renderItems(doc, { inline: true }) + '\n</svg>\n';
     },
 
     /** Markup of all items; opts.editor adds data-id groups and wide invisible hit paths for wires. */
@@ -388,6 +440,11 @@ const DiagramRender = {
             const body = fn.call(this, doc, it, opts);
             out.push(opts.editor ? `<g data-id="${this.esc(it.id)}" class="dg-item dg-${it.type}">${body}</g>` : body);
         }
+        for (const it of doc.items) {                         // connector labels above the wires
+            if (it.type !== 'conn') continue;
+            const body = this._connLabels(doc, it);
+            out.push(opts.editor ? `<g data-id="${this.esc(it.id)}" class="dg-item dg-conn-labels">${body}</g>` : body);
+        }
         return out.join('\n');
     },
 
@@ -408,6 +465,10 @@ const DiagramRender = {
 
     /** Port {name, type} a wire end is attached to, or null. */
     endPort(doc, end) {
+        if (end && end.pin != null && end.id) {          // pin of a connector: type from its kind / name
+            const c = this.byId(doc, end.id), p = c && c.type === 'conn' && ((c.pins && c.pins.left) || [])[end.pin];
+            return p ? { name: String(end.pin), type: this.connPinType(p) } : null;
+        }
         if (!end || end.port == null || !end.id) return null;
         const u = this.byId(doc, end.id);
         return u && u.type === 'unit' ? (u.ports || []).find(q => q.name === end.port) || null : null;
@@ -586,7 +647,7 @@ const DiagramRender = {
     _legend(doc, lg) {
         if (lg.source === 'ports') return this._legendPorts(doc, lg);
         const used = new Set();
-        doc.items.filter(i => i.type === 'chip').forEach(c =>
+        doc.items.filter(i => i.type === 'chip' || i.type === 'conn').forEach(c =>
             this.SIDES.forEach(sd => (c.pins && c.pins[sd] || []).forEach(p => used.add(p.kind || 'free'))));
         const keys = (lg.kinds && lg.kinds.length ? lg.kinds : Object.keys(doc.kinds || {}).filter(k => used.has(k)))
             .filter(k => (doc.kinds || {})[k]);
@@ -677,6 +738,52 @@ const DiagramRender = {
         return s;
     },
 
+    /** src → data URI of the pictures of the document (the exported SVG must not link files); filled by the editor. */
+    imageData: {},
+    IMAGE_URL: '/api/help/diagram/image/',
+
+    _image(doc, it, opts) {
+        const href = opts && opts.inline && this.imageData[it.src] ? this.imageData[it.src] : this.IMAGE_URL + encodeURIComponent(it.src || '');
+        const op = it.opacity == null ? 1 : Math.max(0, Math.min(100, it.opacity)) / 100;
+        return `<image x="${this.num(it.x)}" y="${this.num(it.y)}" width="${this.num(it.w)}" height="${this.num(it.h)}" href="${this.esc(href)}"` +
+               ` preserveAspectRatio="none"${op < 1 ? ` opacity="${op}"` : ''}${opts && opts.editor && it.locked ? ' class="dg-locked"' : ''}/>`;
+    },
+
+    /** Geometry of a callout: label box and the arrow from its border to the point (shortened by the marker). */
+    calloutGeom(c) {
+        const size = c.size || 14, lines = String(c.text == null ? '' : c.text).split('\n');
+        const w = Math.max(24, Math.max(...lines.map(l => l.length)) * size * 0.58 + 16), h = lines.length * size * 1.25 + 10;
+        const cx = c.x + w / 2, cy = c.y + h / 2, dx = c.tx - cx, dy = c.ty - cy;
+        const inside = Math.abs(dx) <= w / 2 && Math.abs(dy) <= h / 2;
+        const k = inside ? 0 : Math.min(dx ? (w / 2) / Math.abs(dx) : Infinity, dy ? (h / 2) / Math.abs(dy) : Infinity);
+        const sx = cx + dx * k, sy = cy + dy * k, len = Math.hypot(c.tx - sx, c.ty - sy) || 1;
+        const gap = c.marker === 'ring' ? 9 : c.marker === 'dot' ? 5 : 0;
+        const ex = c.tx - (c.tx - sx) / len * gap, ey = c.ty - (c.ty - sy) / len * gap;
+        return { w, h, lines, size, sx, sy, ex, ey, line: !inside && len > gap + 2 };
+    },
+
+    _callout(doc, c, opts) {
+        const g = this.calloutGeom(c), col = this.esc(c.color || '#dc2626'), W = 2;
+        let s = '';
+        if (g.line) {
+            const ang = Math.atan2(g.ey - g.sy, g.ex - g.sx), a = 11;
+            const ax = g.ex - Math.cos(ang) * (c.arrow === false ? 0 : a * 0.8), ay = g.ey - Math.sin(ang) * (c.arrow === false ? 0 : a * 0.8);
+            if (opts && opts.editor) s += `<path d="M${this.num(g.sx)},${this.num(g.sy)} L${this.num(g.ex)},${this.num(g.ey)}" stroke="transparent" stroke-width="14" fill="none" class="dg-hit"/>`;
+            s += `<path d="M${this.num(g.sx)},${this.num(g.sy)} L${this.num(ax)},${this.num(ay)}" stroke="${col}" stroke-width="${W}" fill="none"/>`;
+            if (c.arrow !== false) {
+                const p = (da, r) => `${this.num(g.ex - Math.cos(ang + da) * r)},${this.num(g.ey - Math.sin(ang + da) * r)}`;
+                s += `<polygon points="${this.num(g.ex)},${this.num(g.ey)} ${p(0.38, a)} ${p(-0.38, a)}" fill="${col}"/>`;
+            }
+        }
+        if (c.marker === 'ring') s += `<circle cx="${this.num(c.tx)}" cy="${this.num(c.ty)}" r="9" fill="none" stroke="${col}" stroke-width="${W}"/>`;
+        if (c.marker === 'dot') s += `<circle cx="${this.num(c.tx)}" cy="${this.num(c.ty)}" r="5" fill="${col}"/>`;
+        s += `<rect x="${this.num(c.x)}" y="${this.num(c.y)}" width="${this.num(g.w)}" height="${this.num(g.h)}" rx="5" fill="${this.esc(c.fill || '#eef0f3')}" stroke="${col}" stroke-width="${W}"/>`;
+        g.lines.forEach((ln, i) => {
+            s += `<text x="${this.num(c.x + g.w / 2)}" y="${this.num(c.y + 5 + g.size * 1.25 * (i + 1) - g.size * 0.28)}" font-size="${g.size}" text-anchor="middle" fill="${this.esc(c.textColor || this.INK)}" font-family="${this.esc(this.SANS)}" xml:space="preserve">${this.esc(ln)}</text>`;
+        });
+        return s;
+    },
+
     _tag(x0, w, text, kd, fs = 12.5) {
         return `<rect x="${this.num(x0)}" y="-10" width="${w}" height="20" rx="4" fill="${this.esc(kd.fill)}" stroke="${this.esc(kd.stroke)}" stroke-width="1.2"` +
                (kd.dash ? ` stroke-dasharray="${this.esc(kd.dash)}"` : '') + '/>' +
@@ -714,6 +821,121 @@ const DiagramRender = {
         if (c.caption2) s += `<text x="${cx}" y="${this.num(capY + 28)}" font-size="13" text-anchor="middle" fill="${light.s}" font-family="${this.esc(this.SANS)}">${this.esc(c.caption2)}</text>`;
         for (const p of this.pinPositions(c)) {
             s += c.pinStyle === 'simple' ? this._pinSimple(doc, c, p) : this._pinTags(doc, c, p);
+        }
+        return s;
+    },
+
+    // ── Connector (pin header / IDC) ───────────────────────────
+
+    CONN_PITCH: 30, CONN_PAD: 22, CONN_MARGIN: 8, CONN_LEAD: 4,
+
+    /** Geometry of a connector: frame size w × h, pad centres [{i, x, y, row}] (absolute) and the outward direction of every row.
+     *  Pin i (0-based, in pin-number order) → column a along the connector and row r across it. */
+    connGeom(c) {
+        const N = ((c.pins && c.pins.left) || []).length, P = this.CONN_PITCH, M = this.CONN_MARGIN;
+        const rows = c.rows === 1 ? 1 : 2, horiz = c.orient === 'h';
+        const cols = Math.max(1, rows === 1 ? N : Math.ceil(N / 2));
+        const along = cols * P + 2 * M, across = rows * P + 2 * M;
+        const w = horiz ? along : across, h = horiz ? across : along;
+        const pads = [];
+        for (let i = 0; i < N; i++) {
+            let a, r;
+            if (rows === 1) { a = i; r = 0; }
+            else if (c.numbering === 'around') { if (i < cols) { a = i; r = 0; } else { a = 2 * cols - 1 - i; r = 1; } }
+            else { a = Math.floor(i / 2); r = i % 2; }
+            const u = M + a * P + P / 2, v = M + r * P + P / 2;
+            // vertical: row 0 = left column, pin 1 at the top; horizontal: row 0 = bottom row, pin 1 at the left
+            pads.push(horiz ? { i, row: r, x: c.x + u, y: c.y + h - v } : { i, row: r, x: c.x + v, y: c.y + u });
+        }
+        // outward direction of the labels of a row: [dx, dy]; `st` = towards the left / top
+        const dir = r => {
+            const st = rows === 2 ? (horiz ? r === 1 : r === 0) : (horiz ? c.side1 !== 'end' : c.side1 === 'start');
+            return horiz ? [0, st ? -1 : 1] : [st ? -1 : 1, 0];
+        };
+        return { w, h, pads, dir, rows, horiz };
+    },
+
+    /** How far the labels of pin `p` reach beyond the pad centre (px). */
+    _connReach(c, p) {
+        const free = !p.kind || p.kind === 'free';
+        let r = this.CONN_PITCH / 2 + this.CONN_MARGIN + this.CONN_LEAD + 2 + (c.portW || 66) + 4;
+        if (!free) r += (c.fnW || 110) + 4 + 46;
+        if (p.note) r += 6.2 * String(p.note).length;
+        return r;
+    },
+
+    _conn(doc, c) {
+        const g = this.connGeom(c), P = this.CONN_PITCH, PAD = this.CONN_PAD, pins = (c.pins && c.pins.left) || [];
+        let s = '';
+        if (c.frame !== false) {
+            const poly = [[c.x, c.y]], KW = 24, KD = 7, mx = c.x + g.w / 2, my = c.y + g.h / 2;
+            if (c.key === 'top') poly.push([mx - KW / 2, c.y], [mx - KW / 2, c.y + KD], [mx + KW / 2, c.y + KD], [mx + KW / 2, c.y]);
+            poly.push([c.x + g.w, c.y]);
+            if (c.key === 'right') poly.push([c.x + g.w, my - KW / 2], [c.x + g.w - KD, my - KW / 2], [c.x + g.w - KD, my + KW / 2], [c.x + g.w, my + KW / 2]);
+            poly.push([c.x + g.w, c.y + g.h]);
+            if (c.key === 'bottom') poly.push([mx + KW / 2, c.y + g.h], [mx + KW / 2, c.y + g.h - KD], [mx - KW / 2, c.y + g.h - KD], [mx - KW / 2, c.y + g.h]);
+            poly.push([c.x, c.y + g.h]);
+            if (c.key === 'left') poly.push([c.x, my + KW / 2], [c.x + KD, my + KW / 2], [c.x + KD, my - KW / 2], [c.x, my - KW / 2]);
+            s += `<polygon points="${poly.map(q => this.num(q[0]) + ',' + this.num(q[1])).join(' ')}" fill="#f9fafb" stroke="#111827" stroke-width="2.5" stroke-linejoin="miter"/>`;
+        }
+        // title above everything that sticks out on top
+        let top = c.y;
+        for (const pos of g.pads) {
+            const d = g.dir(pos.row);
+            if (d[1] < 0) top = Math.min(top, pos.y - this._connReach(c, pins[pos.i] || {}));
+        }
+        const cx = c.x + g.w / 2;
+        let ty = top - 12;
+        if (c.subtitle) { s += `<text x="${this.num(cx)}" y="${this.num(ty)}" font-size="13" text-anchor="middle" fill="${this.MUTED}" font-family="${this.esc(this.SANS)}">${this.esc(c.subtitle)}</text>`; ty -= 20; }
+        if (c.title) s += `<text x="${this.num(cx)}" y="${this.num(ty)}" font-size="20" font-weight="600" text-anchor="middle" fill="${this.INK}" font-family="${this.esc(this.SANS)}">${this.esc(c.title)}</text>`;
+        for (const pos of g.pads) {
+            const p = pins[pos.i] || {}, free = !p.kind || p.kind === 'free';
+            const kd = this.kind(doc, free ? 'free' : p.kind), d = g.dir(pos.row);
+            const n = p.n !== '' && p.n != null ? p.n : pos.i + 1;
+            const rot = d[0] ? 0 : -90, dd = d[0] ? d[0] : -d[1];     // rotated -90: local +x points up
+            s += `<g transform="translate(${this.num(pos.x)},${this.num(pos.y)})" data-pin="left:${pos.i}">` +
+                 (pos.i === 0 ? `<rect x="${-PAD / 2}" y="${-PAD / 2}" width="${PAD}" height="${PAD}" rx="2"` : `<circle cx="0" cy="0" r="${PAD / 2}"`) +
+                 ` fill="${free ? '#ffffff' : this.esc(kd.fill)}" stroke="${free ? '#9ca3af' : this.esc(kd.stroke)}" stroke-width="1.8"/>`;
+            if (c.numbers !== false) {
+                s += `<text x="0" y="4" font-size="${String(n).length > 2 ? 9 : 11}" font-weight="700" text-anchor="middle" fill="${free ? '#6b7280' : this.esc(kd.text)}" font-family="${this.esc(this.MONO)}">${this.esc(n)}</text>`;
+            }
+            s += '</g>';
+        }
+        return s;
+    },
+
+    /** Labels of the pins (leader lines + tags): drawn after all wires, so the wires run under them. */
+    _connLabels(doc, c) {
+        const g = this.connGeom(c), pins = (c.pins && c.pins.left) || [];
+        let s = '';
+        for (const pos of g.pads) {
+            const p = pins[pos.i] || {}, free = !p.kind || p.kind === 'free';
+            const kd = this.kind(doc, free ? 'free' : p.kind), d = g.dir(pos.row);
+            const rot = d[0] ? 0 : -90, dd = d[0] ? d[0] : -d[1];     // rotated -90: local +x points up
+            s += `<g transform="translate(${this.num(pos.x)},${this.num(pos.y)})" data-pin="left:${pos.i}"><g${rot ? ` transform="rotate(${rot})"` : ''}>${this._connLabel(c, p, kd, free, dd)}</g></g>`;
+        }
+        return s;
+    },
+
+    /** Leader line + tags of one pin, in a frame whose +x points away from the connector (d = +1) or toward it (d = -1). */
+    _connLabel(c, p, kd, free, d) {
+        const portW = c.portW || 66, fnW = c.fnW || 110;
+        const lead = this.CONN_PITCH / 2 + this.CONN_MARGIN + this.CONN_LEAD;
+        const place = (cc, w) => d > 0 ? cc : -cc - w;
+        let s = `<line x1="${this.CONN_PAD / 2 * d}" y1="0" x2="${lead * d}" y2="0" stroke="${free ? this.FAINT : '#57534e'}" stroke-width="1.4"/>`;
+        let cc = lead + 2;
+        s += `<rect x="${place(cc, portW)}" y="-10" width="${portW}" height="20" rx="4" fill="${free ? '#ffffff' : '#f3f4f6'}" stroke="#d1d5db"/>` +
+             `<text x="${place(cc, portW) + portW / 2}" y="4.5" font-size="12.5" text-anchor="middle" fill="${free ? this.esc(kd.text) : '#374151'}" font-family="${this.esc(this.MONO)}">${this.esc(p.port)}</text>`;
+        cc += portW + 4;
+        if (!free) {
+            s += this._tag(place(cc, fnW), fnW, p.fn || '', kd);
+            cc += fnW + 4;
+            const b = p.badge || kd.badge || '';
+            if (b) s += `<text x="${cc * d + (d > 0 ? 21 : -21)}" y="4" font-size="10" text-anchor="middle" fill="${this.MUTED}" font-family="${this.esc(this.SANS)}" font-weight="600" letter-spacing="0.5">${this.esc(b)}</text>`;
+            cc += 46;
+        }
+        if (p.note) {
+            s += `<text x="${cc * d}" y="4" font-size="11.5" text-anchor="${d > 0 ? 'start' : 'end'}" fill="${free ? this.FAINT : this.MUTED}" stroke="#fafaf9" stroke-width="4" paint-order="stroke" font-family="${this.esc(this.SANS)}"${free ? ' font-style="italic"' : ''}>${this.esc(p.note)}</text>`;
         }
         return s;
     },

@@ -406,6 +406,7 @@ test cannot start on the Tests page while it runs (and vice versa). Starting rel
 | GET | `/api/help/assets?kind=img\|docs` | login | Images / attachments with the pages that use them |
 | POST | `/api/help/upload` | login | Multipart `kind` + `file`(s); returns the stored names |
 | POST | `/api/help/asset_delete` | login | `{kind, name}` (moved to `.trash/`) |
+| POST / GET | `/api/help/diagram/image`, `/api/help/diagram/image/<name>` | login | Pictures of diagrams: multipart `file` → `{name}` / the stored picture |
 | GET | `/api/help/diagrams`, `/api/help/diagram?name=` | login | Diagram list (with `component` info of library components) / one diagram model with the pages that embed it (`used_by`) and the diagrams that place it as a unit (`used_in`) |
 | POST | `/api/help/diagram/create`, `/save`, `/rename`, `/delete` | login | `{name, data, svg}` / `{name, data, svg, mtime, force}` (409 on conflict) / `{name, new_name}` (fixes page links and unit `ref`s) / `{name}` |
 
@@ -744,6 +745,25 @@ A Markdown knowledge base kept in `help_dir` (`help/`), **Docs** in the top bar 
   multi-select, align, copy/paste, undo/redo. Pins are edited in a table that accepts rows pasted from Excel/CSV.
   Saving writes `<name>.json` and the exported `<name>.svg`; pages embed `../diagrams/<name>.svg` (toolbar button),
   and a diagram image in a page has an *Edit diagram* button. SVG/PNG download.
+- **Connector pinouts** (catalog *Connector pinouts*, tool *Connector* / `K`, template *Connector pinout*): a pin header / IDC
+  drawn as numbered pads with the same label tags as a chip (port · function · kind colour · note). Properties: 1 or 2 rows,
+  vertical (pin 1 top left) or horizontal (pin 1 bottom left), numbering *odd / even* (1,2 · 3,4 — IDC) or *around* (DIP style),
+  optional **frame** (outline of the connector) with a **key** notch on any side. Pins are the item's `pins.left` list in pin-number
+  order, edited in the same pin table as chips (double-click); kinds and the legend are shared with chips. The frame size `w`/`h`
+  is stored by the editor (`_connFit`, = `DiagramRender.connGeom`).
+  A connector pinout is also a **library component**: the *Unit* popover lists it under *Connector pinouts* and places a **copy of the
+  drawing** (frame, pads, labels, title; no legend / subtitle; the pin kinds it uses are added to the diagram). Wires attach to single pins
+  `{id, pin: <index>}` — the wire starts at the end of the pin's label (`DiagramRender.connPins`) and takes the colour of the pin's type
+  (`connPinType`). The copy is independent of the library diagram. `connSymbol` / `core/diagrams._component` describe it as a component with
+  one port per pin for the library list.
+- **Colour fields** (diagram editor): a popover with 20 base colours, the 10 most recent (localStorage `dg.recentColors`), a hex field and
+  *Custom…* (the system picker) instead of the bare browser picker.
+- **Pictures and callouts** (diagram editor): paste an image from the clipboard (Ctrl+V), drop a file on the page or use *Picture*. The
+  picture is scaled down to 2000 px, stored once under its hash in `help/diagrams/images/` (`POST /api/help/diagram/image`, read back with
+  `GET /api/help/diagram/image/<name>`; PNG / JPEG / WebP / GIF checked by magic bytes, never SVG) and put behind all other items. Scale it with
+  the handles (proportions kept, Shift = free), set the opacity, *Locked* lets clicks go through it (Alt+click selects it). The exported
+  `.svg` embeds the pictures as data URIs. *Callout* (`M`) = a label with an arrow to a point (ring / dot marker, drag the square handle) —
+  to mark things on a picture or a diagram.
 - **Test equipment library** (diagram editor): a diagram with a *symbol* (category + ports) is a library component —
   DUT, oscilloscope, generator, PSU, multimeter, programmer, interface adapter, hub / switch, isolator, IO block, computer, multiplexer, relay, controller, test jig, station
   (*New diagram → Library component* templates come with typical ports). The *Unit* tool (U) places components on
@@ -761,7 +781,8 @@ A Markdown knowledge base kept in `help_dir` (`help/`), **Docs** in the top bar 
   changes they are marked *outdated* and updated with one click; renaming a component relinks its units.
   The sidebar groups diagrams into catalogs: **Stations**, **Assemblies** (jigs / boards built of units),
   **Bus-level modules** (simplified symbols: one port per interface — SWD, UART, I²C…, no power),
-  **UUT** (products under test — DUT symbols), **Components** (pin level, by category: oscilloscopes, generators, …) and plain **Diagrams**. The catalog is derived from the
+  **UUT** (products under test — DUT symbols), **Components** (pin level, by category: oscilloscopes, generators, …), plain **Diagrams** and
+  **Connector pinouts**. The catalog is derived from the
   content or set in the diagram properties; *Duplicate* copies a diagram (e.g. a new instrument version) into any
   catalog / category. Files stay flat in `help/diagrams/`, so links and unit references never break.
 

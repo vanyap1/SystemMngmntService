@@ -1,0 +1,396 @@
+{
+ "version": 1,
+ "title": "ARM SWD",
+ "width": 1700,
+ "height": 1350,
+ "background": "#fafaf9",
+ "grid": 10,
+ "kinds": {
+  "out": {
+   "label": "output",
+   "fill": "#1f2937",
+   "stroke": "#1f2937",
+   "text": "#ffffff",
+   "dash": "",
+   "badge": "OUT",
+   "sample": "OUT",
+   "color": "#1f2937"
+  },
+  "in": {
+   "label": "input",
+   "fill": "#ffffff",
+   "stroke": "#1f2937",
+   "text": "#1f2937",
+   "dash": "",
+   "badge": "IN",
+   "sample": "IN",
+   "color": "#374151"
+  },
+  "bus": {
+   "label": "bus / peripheral",
+   "fill": "#e7e5e4",
+   "stroke": "#a8a29e",
+   "text": "#292524",
+   "dash": "",
+   "badge": "",
+   "sample": "BUS",
+   "color": "#0e9488"
+  },
+  "pwr": {
+   "label": "power",
+   "fill": "#f6eeee",
+   "stroke": "#b08a8a",
+   "text": "#7a2e2e",
+   "dash": "",
+   "badge": "",
+   "sample": "5V",
+   "color": "#dc2626"
+  },
+  "pwm": {
+   "label": "PWM",
+   "fill": "#fbf6ee",
+   "stroke": "#a16a2a",
+   "text": "#7c4a12",
+   "dash": "5 3",
+   "badge": "PWM",
+   "sample": "PWM",
+   "color": "#d6157a"
+  },
+  "nc": {
+   "label": "wired, not in code",
+   "fill": "#6b7280",
+   "stroke": "#6b7280",
+   "text": "#ffffff",
+   "dash": "",
+   "badge": "—",
+   "sample": "NC",
+   "color": "#6b7280"
+  },
+  "free": {
+   "label": "free",
+   "fill": "#ffffff",
+   "stroke": "#d1d5db",
+   "text": "#9ca3af",
+   "dash": "",
+   "badge": "",
+   "sample": "FREE",
+   "color": "#9ca3af"
+  }
+ },
+ "items": [
+  {
+   "type": "text",
+   "x": 60,
+   "y": 68,
+   "text": "ARM SWD",
+   "size": 32,
+   "weight": "700",
+   "id": "tq101y5"
+  },
+  {
+   "type": "text",
+   "x": 60,
+   "y": 98,
+   "text": "Pinout: port → function · grey = free / alternative functions",
+   "size": 16,
+   "color": "#6b7280",
+   "id": "t7i7qxp"
+  },
+  {
+   "type": "legend",
+   "x": 60,
+   "y": 140,
+   "kinds": null,
+   "style": "tags",
+   "id": "lw8vuqk"
+  },
+  {
+   "type": "chip",
+   "x": 550,
+   "y": 380,
+   "w": 600,
+   "h": 600,
+   "body": "module",
+   "holes": true,
+   "ic": {
+    "show": true,
+    "title": "MCU",
+    "subtitle": "part number"
+   },
+   "caption": "Module · U1",
+   "caption2": "",
+   "pinStyle": "tags",
+   "corner": 90,
+   "portW": 66,
+   "fnW": 128,
+   "numbers": true,
+   "pins": {
+    "left": [
+     {
+      "n": 1,
+      "port": "PA0",
+      "fn": "LED_RUN",
+      "kind": "out",
+      "badge": "",
+      "note": "status LED"
+     },
+     {
+      "n": 2,
+      "port": "PA1",
+      "fn": "BTN_START",
+      "kind": "in",
+      "badge": "",
+      "note": "pull-up"
+     },
+     {
+      "n": 3,
+      "port": "PA2",
+      "fn": "UART_TX",
+      "kind": "bus",
+      "badge": "UART1",
+      "note": "debug"
+     },
+     {
+      "n": 4,
+      "port": "PA3",
+      "fn": "UART_RX",
+      "kind": "bus",
+      "badge": "UART1",
+      "note": "debug"
+     },
+     {
+      "n": 5,
+      "port": "PL4",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 6,
+      "port": "PL5",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 7,
+      "port": "PL6",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 8,
+      "port": "GND",
+      "fn": "GND",
+      "kind": "pwr",
+      "badge": "",
+      "note": ""
+     }
+    ],
+    "bottom": [
+     {
+      "n": 9,
+      "port": "VCC",
+      "fn": "3V3",
+      "kind": "pwr",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 10,
+      "port": "PB1",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 11,
+      "port": "PB2",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 12,
+      "port": "PB3",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 13,
+      "port": "PB4",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 14,
+      "port": "PB5",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 15,
+      "port": "PB6",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 16,
+      "port": "PB7",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     }
+    ],
+    "right": [
+     {
+      "n": 24,
+      "port": "PR7",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 23,
+      "port": "PR6",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 22,
+      "port": "PR5",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 21,
+      "port": "PR4",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 20,
+      "port": "PR3",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 19,
+      "port": "PR2",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 18,
+      "port": "PR1",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 17,
+      "port": "PR0",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     }
+    ],
+    "top": [
+     {
+      "n": 32,
+      "port": "PT7",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 31,
+      "port": "PT6",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 30,
+      "port": "PT5",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 29,
+      "port": "PT4",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 28,
+      "port": "PT3",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 27,
+      "port": "PT2",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 26,
+      "port": "PT1",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 25,
+      "port": "PT0",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     }
+    ]
+   },
+   "id": "cz31kf5"
+  }
+ ]
+}

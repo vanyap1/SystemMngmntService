@@ -1,4 +1,4 @@
-# Schematic ideas
+Schematic ideas
 
 ## Power input with protection
 

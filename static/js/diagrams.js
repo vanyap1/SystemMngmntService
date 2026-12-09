@@ -77,12 +77,25 @@ const Diagrams = {
         svg.addEventListener('contextmenu', e => e.preventDefault());
         new ResizeObserver(() => this._viewBox()).observe(this.$('dg-canvas'));
         document.addEventListener('keydown', e => this._keys(e));
+        document.addEventListener('paste', e => this._onPaste(e));
+        const cv = this.$('dg-canvas');
+        cv.addEventListener('dragover', e => { if ([...(e.dataTransfer && e.dataTransfer.types || [])].includes('Files')) e.preventDefault(); });
+        cv.addEventListener('drop', e => {
+            const files = [...(e.dataTransfer && e.dataTransfer.files || [])].filter(f => /^image\//.test(f.type));
+            if (!files.length || !this.doc) return;
+            e.preventDefault();
+            files.forEach(f => this.addImage(f, this._pt(e)));
+        });
         document.addEventListener('keyup', e => { if (e.code === 'Space') { this._space = false; this._cursor(); } });
         const props = this.$('dg-props');
         props.addEventListener('focusin', () => { this._propUndo = false; });
         props.addEventListener('input', e => this._propInput(e));
         props.addEventListener('change', e => this._propInput(e, true));
         props.addEventListener('click', e => this._propClick(e));
+        props.addEventListener('click', e => {           // colour fields: our palette first, the native picker only on "Custom"
+            const c = e.target.closest('input[type=color]');
+            if (c) { e.preventDefault(); this.colorPop(c); }
+        }, true);
         const pins = this.$('dg-pins-body');
         pins.addEventListener('focusin', () => { this._propUndo = false; });
         pins.addEventListener('input', e => this._pinInput(e));
@@ -340,7 +353,8 @@ const Diagrams = {
             const b = this._box(it);
             if (!b) continue;
             out.push(`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" class="dg-sel"/>`);
-            if (single && it.w != null) {
+            if (single && it.type === 'callout') out.push(`<rect x="${it.tx - hs / 2}" y="${it.ty - hs / 2}" width="${hs}" height="${hs}" class="dg-h dg-h-via" data-h="tip:0"/>`);
+            if (single && it.w != null && it.type !== 'conn') {
                 const hx = { w: b.x, c: b.x + b.w / 2, e: b.x + b.w }, hy = { n: b.y, m: b.y + b.h / 2, s: b.y + b.h };
                 for (const [name, x, y] of [['nw', hx.w, hy.n], ['n', hx.c, hy.n], ['ne', hx.e, hy.n], ['e', hx.e, hy.m],
                                             ['se', hx.e, hy.s], ['s', hx.c, hy.s], ['sw', hx.w, hy.s], ['w', hx.w, hy.m]]) {
@@ -417,8 +431,20 @@ const Diagrams = {
                          ic: { show: true, title: 'MCU', subtitle: 'part number' }, caption: 'Module · U1', caption2: '',
                          pinStyle: 'tags', corner: 90, portW: 66, fnW: 128, numbers: true, pins };
             }
+            case 'callout': return { type, x: s(p.x), y: s(p.y), text: 'Label', size: 14, color: '#dc2626', fill: '#eef0f3',
+                                     tx: s(p.x) + 90, ty: s(p.y) + 70, arrow: true, marker: 'ring' };
+            case 'conn': {
+                const pins = Array.from({ length: 10 }, (_, i) => ({ n: i + 1, port: `P${i + 1}`, fn: '', kind: 'free', badge: '', note: '' }));
+                const c = { type, x: s(p.x), y: s(p.y), rows: 2, orient: 'v', frame: true, key: 'left', numbering: 'zigzag',
+                            title: 'J1', subtitle: 'connector', numbers: true, portW: 66, fnW: 110, layout: 1, pins: { left: pins, right: [], top: [], bottom: [] } };
+                this._connFit(c);
+                return c;
+            }
         }
     },
+
+    /** Keep the stored frame size of a connector equal to its geometry (hit tests, selection, wire ends). */
+    _connFit(c) { const g = this.R.connGeom(c); c.w = g.w; c.h = g.h; },
 
     _rectOf(dr) {
         return { x: Math.min(dr.x0, dr.x1), y: Math.min(dr.y0, dr.y1), w: Math.abs(dr.x1 - dr.x0), h: Math.abs(dr.y1 - dr.y0) };
@@ -514,6 +540,18 @@ const Diagrams = {
         const tap = !(e && e.altKey) ? this._lineAt(p, self, kind) : null;
         const box = this._boxAt(p, skip);
         if (tap && !(box && box.type === 'unit')) return { end: { wire: tap.line.id, t: tap.t }, box: null, line: tap.line };
+        if (!(e && e.altKey)) {                      // a connector pin: its pad / leader line / label
+            const m = 12 / this.view.k;
+            let best = null, bd = m;
+            for (const c of this.doc.items) {
+                if (c.type !== 'conn' || skip.includes(c.id)) continue;
+                this.R.connPins(c).forEach((q, i) => {
+                    const dd = this._segDist(p, q.pad, q.far);
+                    if (dd < bd) { bd = dd; best = { c, i }; }
+                });
+            }
+            if (best) return { end: { id: best.c.id, pin: best.i }, box: best.c };
+        }
         if (box && box.type === 'unit' && (box.ports || []).length && !(e && e.altKey)) {
             let best = null, bd = Infinity;
             for (const q of this.R.portPositions(box)) {
@@ -557,6 +595,7 @@ const Diagrams = {
             const [kind, arg] = h.dataset.h.split(':');
             this.snapshot();
             if (kind === 'resize') this.drag = { type: 'resize', id: it.id, dir: arg, orig: { x: it.x, y: it.y, w: it.w, h: it.h }, p0: p };
+            else if (kind === 'tip') this.drag = { type: 'tip', id: it.id };
             else if (kind === 'via') this.drag = { type: 'via', id: it.id, i: +arg, taps: this._tapRec(it) };
             else if (kind === 'seg') this._segStart(it, +arg, p);
             else this.drag = { type: 'end', id: it.id, which: kind, taps: this._tapRec(it) };
@@ -577,7 +616,7 @@ const Diagrams = {
         if (this.tool === 'unit') {
             if (!this.unitPick) { this.setTool('select'); return this.openLib(); }
             this.snapshot();
-            const u = this._unitFrom(this.unitPick.master, this.unitPick.ref);
+            const u = this.unitPick.conn ? this._connFrom(this.unitPick) : this._unitFrom(this.unitPick.master, this.unitPick.ref);
             u.x = this._snap(p.x - u.w / 2); u.y = this._snap(p.y - u.h / 2);
             this._add(u);
             this.lib[this.unitPick.ref] = this.unitPick;
@@ -585,7 +624,7 @@ const Diagrams = {
             this.markDirty(); this.render(); this.renderProps();
             return;
         }
-        if (['chip', 'text', 'legend'].includes(this.tool)) {
+        if (['chip', 'conn', 'callout', 'text', 'legend'].includes(this.tool)) {
             this.snapshot();
             this._add(this._newItem(this.tool, p));
             this.setTool('select');
@@ -613,6 +652,17 @@ const Diagrams = {
             this._segStart(hit, best, p);
             return;
         }
+        if (!e.shiftKey) {                                // grab the ring / dot of a callout: only the point moves, the arrow follows
+            const k = 4 / this.view.k;
+            const t = this.doc.items.slice().reverse().find(i => i.type === 'callout' && Math.hypot(p.x - i.tx, p.y - i.ty) <= (i.marker === 'dot' ? 8 : i.marker === 'none' ? 6 : 12) + k);
+            if (t) {
+                this.snapshot();
+                this.sel = [t.id];
+                this.renderOverlay(); this.renderProps();
+                this.drag = { type: 'tip', id: t.id };
+                return;
+            }
+        }
         if (hit) {
             if (e.shiftKey) {
                 this.sel = this.sel.includes(hit.id) ? this.sel.filter(i => i !== hit.id) : [...this.sel, hit.id];
@@ -627,6 +677,10 @@ const Diagrams = {
             }
             this.drag = { type: 'move', p0: p, moved: false, orig: this._origOf(this.sel) };
             return;
+        }
+        if (e.altKey && !hit) {                          // Alt+click: a locked picture under the pointer
+            const im = this.doc.items.slice().reverse().find(i => i.type === 'image' && i.locked && p.x >= i.x && p.x <= i.x + i.w && p.y >= i.y && p.y <= i.y + i.h);
+            if (im) { this.sel = [im.id]; this.renderOverlay(); this.renderProps(); return; }
         }
         if (!e.shiftKey) { this.sel = []; this.renderProps(); }
         this.drag = { type: 'marquee', x0: p.x, y0: p.y, x1: p.x, y1: p.y, add: e.shiftKey ? [...this.sel] : [] };
@@ -780,7 +834,7 @@ const Diagrams = {
             if (!it) continue;
             o[id] = it.type === 'wire'
                 ? { from: Object.assign({}, it.from), to: Object.assign({}, it.to), via: (it.via || []).map(v => v.slice()) }
-                : { x: it.x, y: it.y };
+                : it.type === 'callout' ? { x: it.x, y: it.y, tx: it.tx, ty: it.ty } : { x: it.x, y: it.y };
         }
         return o;
     },
@@ -826,7 +880,7 @@ const Diagrams = {
                     if (!this._attached(it.from)) it.from = { x: o.from.x + dx, y: o.from.y + dy };
                     if (!this._attached(it.to)) it.to = { x: o.to.x + dx, y: o.to.y + dy };
                     if (o.via.length) it.via = o.via.map(([x, y]) => [x + dx, y + dy]);
-                } else { it.x = o.x + dx; it.y = o.y + dy; }
+                } else { it.x = o.x + dx; it.y = o.y + dy; if (o.tx != null) { it.tx = o.tx + dx; it.ty = o.ty + dy; } }
             }
             this._schedule();
             return;
@@ -838,7 +892,25 @@ const Diagrams = {
             if (dr.dir.includes('e')) x1 = Math.max(s(p.x), x0 + 40);
             if (dr.dir.includes('n')) y0 = Math.min(s(p.y), y1 - 30);
             if (dr.dir.includes('s')) y1 = Math.max(s(p.y), y0 + 30);
+            if (it.type === 'image' && !e.shiftKey && o.h > 0) {         // pictures keep their proportions (Shift = free)
+                const r = o.w / o.h, ns = dr.dir.includes('n'), nw = dr.dir.includes('w');
+                if (dr.dir.length === 2 || dr.dir === 'e' || dr.dir === 'w') {
+                    const w = Math.max(20, x1 - x0), h = w / r;
+                    if (nw) x0 = x1 - w; else x1 = x0 + w;
+                    if (ns) y0 = y1 - h; else y1 = y0 + h;
+                } else {                                                 // n / s: width follows the height
+                    const h = Math.max(20, y1 - y0), w = h * r;
+                    if (ns) y0 = y1 - h; else y1 = y0 + h;
+                    x1 = x0 + w;
+                }
+            }
             Object.assign(it, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
+            this._schedule();
+            return;
+        }
+        if (dr.type === 'tip') {
+            const c = this.R.byId(this.doc, dr.id);
+            c.tx = this._snap(p.x, e); c.ty = this._snap(p.y, e);
             this._schedule();
             return;
         }
@@ -949,7 +1021,7 @@ const Diagrams = {
             this.markDirty(); this.render(); this.renderProps();
             return;
         }
-        if (hit.type === 'chip') return this.openPins();
+        if (hit.type === 'chip' || hit.type === 'conn') return this.openPins();
         if (hit.type === 'unit') return hit.ref ? this.openRef(hit) : this.openPorts();
         const field = this.$('dg-props').querySelector('[data-p="title"], [data-p="text"]');
         if (field) { field.focus(); field.select && field.select(); }
@@ -985,7 +1057,7 @@ const Diagrams = {
         if (ctrl && key === 'y') { e.preventDefault(); return this.redo(); }
         if (ctrl && key === 'a') { e.preventDefault(); this.sel = this.doc.items.map(i => i.id); this.renderOverlay(); return this.renderProps(); }
         if (ctrl && key === 'c') { e.preventDefault(); return this.copy(); }
-        if (ctrl && key === 'v') { e.preventDefault(); return this.paste(); }
+        if (ctrl && key === 'v') return;          // the 'paste' event decides: a picture from the clipboard or the copied items
         if (ctrl && key === 'd') { e.preventDefault(); this.copy(); return this.paste(); }
         if (ctrl) return;
         if (key === 'delete' || key === 'backspace') { e.preventDefault(); return this.deleteSel(); }
@@ -996,7 +1068,7 @@ const Diagrams = {
             const d = { arrowleft: [-st, 0], arrowright: [st, 0], arrowup: [0, -st], arrowdown: [0, st] }[key];
             return this.nudge(d[0], d[1]);
         }
-        const tools = { v: 'select', b: 'block', c: 'chip', t: 'text', w: 'wire', s: 'bus', l: 'legend' };
+        const tools = { v: 'select', b: 'block', c: 'chip', k: 'conn', m: 'callout', t: 'text', w: 'wire', s: 'bus', l: 'legend' };
         if (tools[key]) return this.setTool(tools[key]);
         if (key === 'u') return this.toggleLib();
         if (key === 'f') return this.fit();
@@ -1014,7 +1086,7 @@ const Diagrams = {
                 if (!this._attached(it.from)) it.from = { x: v.from.x + dx, y: v.from.y + dy };
                 if (!this._attached(it.to)) it.to = { x: v.to.x + dx, y: v.to.y + dy };
                 if (v.via.length) it.via = v.via.map(([x, y]) => [x + dx, y + dy]);
-            } else { it.x += dx; it.y += dy; }
+            } else { it.x += dx; it.y += dy; if (it.tx != null) { it.tx += dx; it.ty += dy; } }
         }
         this.markDirty(); this.render(); this.renderProps();
     },
@@ -1070,7 +1142,7 @@ const Diagrams = {
                     else if (!this._attached(it[end])) it[end] = { x: it[end].x + off, y: it[end].y + off };
                 }
                 if (it.via) it.via = it.via.map(([x, y]) => [x + off, y + off]);
-            } else { it.x += off; it.y += off; }
+            } else { it.x += off; it.y += off; if (it.tx != null) { it.tx += off; it.ty += off; } }
             if (it.type === 'unit' && it.master && this.doc.items.some(i => i.type === 'unit' && i.master)) delete it.master;
             if (it.type === 'unit' && it.des && this.doc.items.some(i => i.type === 'unit' && i.des === it.des)) {
                 const m = String(it.des).match(/^(.*?)\d*$/);
@@ -1123,7 +1195,7 @@ const Diagrams = {
                     if (!this._attached(it.from)) { it.from.x += dx; it.from.y += dy; }
                     if (!this._attached(it.to)) { it.to.x += dx; it.to.y += dy; }
                     if (it.via) it.via = it.via.map(([x, y]) => [x + dx, y + dy]);
-                } else { it.x += dx; it.y += dy; }
+                } else { it.x += dx; it.y += dy; if (it.tx != null) { it.tx += dx; it.ty += dy; } }
             }
         }
         this.doc.width = Math.ceil(b.x + dx + b.width + m);
@@ -1139,6 +1211,7 @@ const Diagrams = {
         const num = (label, p) => ({ label, p, t: 'num' });
         const pos = [num('X', 'x'), num('Y', 'y')];
         const size = [num('W', 'w'), num('H', 'h')];
+        const sel_range = (label, p) => ({ label, p, t: 'range' });
         switch (it.type) {
             case 'text': return [{ label: 'Text', p: 'text', t: 'area' }, num('Size', 'size'), colorRow('Colour', 'color'),
                 sel('Font', 'font', [['sans', 'Sans'], ['mono', 'Mono']]), sel('Weight', 'weight', [['normal', 'Normal'], ['600', 'Semi-bold'], ['700', 'Bold']]),
@@ -1177,6 +1250,27 @@ const Diagrams = {
                 { label: 'Chip subtitle', p: 'ic.subtitle', t: 'text' }, { label: 'Caption', p: 'caption', t: 'text' },
                 { label: 'Caption 2', p: 'caption2', t: 'text' }, num('Pin margin L/R', 'corner'), num('Pin margin T/B', 'corner2'),
                 num('Port tag width', 'portW'), num('Function tag width', 'fnW'), ...pos, ...size];
+            case 'image': return [sel_range('Opacity %', 'opacity'), { label: 'Locked (clicks go through it)', p: 'locked', t: 'check' },
+                ...pos, ...size,
+                { t: 'button', label: 'Original size', act: 'imgOriginal' }, { t: 'button', label: 'Fit to page width', act: 'imgFit' },
+                { t: 'info', text: 'Resize with the handles (Shift = free proportions). Draw markers and labels over it with the Callout tool (M); ' +
+                  'send other things in front with Front / Back. A locked picture lets you click and drag through it — Alt+click selects it again.' }];
+            case 'callout': return [{ label: 'Text', p: 'text', t: 'area' }, num('Size', 'size'), colorRow('Colour', 'color'), colorRow('Fill', 'fill'),
+                colorRow('Text colour', 'textColor'),
+                { label: 'Arrow head', p: 'arrow', t: 'check' }, sel('Marker at the point', 'marker', [['ring', 'Ring'], ['dot', 'Dot'], ['none', 'None']]),
+                ...pos, num('Point X', 'tx'), num('Point Y', 'ty'),
+                { t: 'info', text: 'Drag the label to move everything, drag the ring (or the square handle) to move only the point it shows — the arrow follows.' }];
+            case 'conn': return [{ t: 'button', label: 'Edit pins…', act: 'openPins', cls: 'btn-primary' },
+                { t: 'info', text: `${(it.pins.left || []).length} pins, ${it.rows === 1 ? 'single' : 'double'} row` },
+                { label: 'Title', p: 'title', t: 'text' }, { label: 'Subtitle', p: 'subtitle', t: 'text' },
+                sel('Rows', 'rows', [['1', '1 row'], ['2', '2 rows']]),
+                sel('Direction', 'orient', [['v', 'Vertical (pin 1 top left)'], ['h', 'Horizontal (pin 1 bottom left)']]),
+                ...(it.rows === 1 ? [sel('Labels on', 'side1', [['', 'Default'], ['start', 'Left / top'], ['end', 'Right / bottom']])]
+                    : [sel('Numbering', 'numbering', [['zigzag', 'Odd / even (1,2 · 3,4…) — IDC, headers'], ['around', 'Around (1…n down, n+1… up) — DIP style']])]),
+                { label: 'Frame (outline of the connector)', p: 'frame', t: 'check' },
+                ...(it.frame === false ? [] : [sel('Key (notch)', 'key', [['none', 'None'], ['left', 'Left'], ['right', 'Right'], ['top', 'Top'], ['bottom', 'Bottom']])]),
+                { label: 'Pin numbers', p: 'numbers', t: 'check' },
+                num('Port tag width', 'portW'), num('Function tag width', 'fnW'), ...pos];
             case 'legend': return [sel('Shows', 'source', [['kinds', 'Pin kinds (chips)'], ['ports', 'Port types (units)']]),
                 ...(it.source === 'ports' ? [] : [sel('Style', 'style', [['tags', 'Tags'], ['swatch', 'Colour squares']])]), num('Font size', 'size'),
                 ...(it.source === 'ports' ? [] : [{ t: 'kinds' }]), ...pos];
@@ -1264,6 +1358,7 @@ const Diagrams = {
                         (v ? `<button class="btn-icon" data-clear="${p}" title="Use the default"><i class="fa-solid fa-xmark"></i></button>` : '') + '</div>';
                 break;
             }
+            case 'range': input = `<div class="dg-range"><input type="range" min="5" max="100" step="5" data-p="${p}" value="${v == null ? 100 : esc(v)}"><span class="mono small">${v == null ? 100 : esc(v)}%</span></div>`; break;
             default: input = `<input class="input input-sm" data-p="${p}" value="${esc(v == null ? '' : v)}">`;
         }
         return `<div class="field${f.t === 'num' ? ' dg-num' : ''}"><label>${esc(f.label)}</label>${input}${f.hint ? `<span class="hint">${esc(f.hint)}</span>` : ''}</div>`;
@@ -1285,7 +1380,7 @@ const Diagrams = {
         }
         if (items.length === 1) {
             const it = items[0];
-            const names = { text: 'Text', block: 'Block', wire: 'Wire / arrow', chip: 'Chip / module', legend: 'Legend',
+            const names = { text: 'Text', block: 'Block', wire: 'Wire / arrow', chip: 'Chip / module', conn: 'Connector', image: 'Picture', callout: 'Callout (label + arrow)', legend: 'Legend',
                             unit: it.ref ? 'Unit · ' + this.R.category(it.category).label : it.master ? 'Library symbol' : 'Unit (local)' };
             const fields = this._fields(it);
             let html = `<div class="dg-ptitle"><i class="fa-solid ${this.ICONS[it.type]}"></i> ${names[it.type]}</div><div class="dg-pgrid">`;
@@ -1316,14 +1411,14 @@ const Diagrams = {
             comp +
             `<div class="dg-ptitle dg-sub">Pin kinds <button class="btn-icon" data-act="addKind" title="Add kind"><i class="fa-solid fa-plus"></i></button></div>` +
             '<div class="dg-kinds">' + Object.entries(d.kinds).map(([k, kd]) => this._kindHtml(k, kd)).join('') + '</div>' +
-            '<div class="hint dg-pinfo">Tools: V select · B block · C chip · U unit (library) · T text · W wire · S bus line · L legend. ' +
+            '<div class="hint dg-pinfo">Tools: V select · B block · C chip · K connector · M callout (label + arrow) · U unit (library) · T text · W wire · S bus line · L legend. ' +
             'Wire / bus: drag, or click corner by corner (Enter / double-click ends, Backspace undoes a corner, Shift = any angle); ' +
             'start on a line = a branch. Space/right-drag = pan, wheel = zoom, ' +
             'F = fit, Alt = no snapping, Ctrl+C / Ctrl+V copy (also into another diagram), Ctrl+D duplicate, Delete, Ctrl+Z / Ctrl+Y. ' +
             'Shortcuts work in any keyboard layout.</div>';
     },
 
-    ICONS: { text: 'fa-font', block: 'fa-square', wire: 'fa-arrow-right-long', chip: 'fa-microchip', legend: 'fa-list', unit: 'fa-cube' },
+    ICONS: { text: 'fa-font', block: 'fa-square', wire: 'fa-arrow-right-long', chip: 'fa-microchip', conn: 'fa-plug', image: 'fa-image', callout: 'fa-location-arrow', legend: 'fa-list', unit: 'fa-cube' },
 
     _catIcon(cat, size = 22) {
         return `<svg class="dg-caticon" width="${size}" height="${size}" viewBox="0 0 32 32">${this.R.icon(cat, 0, 0, 32)}</svg>`;
@@ -1448,6 +1543,7 @@ const Diagrams = {
             const p = t.dataset.p;
             let v;
             if (t.type === 'checkbox') v = t.checked;
+            else if (t.type === 'range') { v = parseFloat(t.value); const sp = t.parentElement.querySelector('span'); if (sp) sp.textContent = v + '%'; }
             else if (t.type === 'number') { v = t.value === '' ? undefined : parseFloat(t.value); if (v != null && isNaN(v)) return; }
             else v = t.value;
             if (p === 'lines') v = t.value.split('\n');
@@ -1458,19 +1554,88 @@ const Diagrams = {
                 if (v && !it.prefix) it.prefix = this.R.category(it.category).prefix;
                 if (isChange) setTimeout(() => this.renderProps());
             }
-            if (p === 'source' && isChange) setTimeout(() => this.renderProps());
+            if (['source', 'rows', 'frame'].includes(p) && isChange) setTimeout(() => this.renderProps());
+            if (p === 'rows') v = parseInt(v, 10) === 1 ? 1 : 2;
+            if (p === 'side1' && !v) v = undefined;
             if (p === 'detail' && v === 'pins') v = undefined;
             if (p === 'line') {
                 if (v === 'signal') v = undefined;
                 if (isChange) setTimeout(() => this.renderProps());
             }
             if (['x', 'y', 'w', 'h'].includes(p) && v == null) return;
+            if (it.type === 'image' && (p === 'w' || p === 'h') && v > 0 && it.w > 0 && it.h > 0) {      // keep the proportions
+                const r = it.w / it.h;
+                if (p === 'w') it.h = Math.round(v / r); else it.w = Math.round(v * r);
+                if (isChange) setTimeout(() => this.renderProps());
+            }
             this._set(this._propTarget(it, p), p, v);
+            if (it.type === 'conn') { this._connFit(it); this._detachPins(it); }
             if (p === 'line') this._fixTaps();                // bus ends tap buses only
             if (t.type === 'color' && isChange) this.renderProps();
         }
         this.markDirty();
         this._schedule();
+    },
+
+    // ── Colour popover: base palette, recent colours, hex field, native picker as the last resort ──
+
+    COLOR_PALETTE: ['#000000', '#374151', '#9ca3af', '#ffffff', '#dc2626', '#ea580c', '#d97706', '#eab308', '#84cc16', '#16a34a',
+                    '#0d9488', '#06b6d4', '#2563eb', '#4f46e5', '#7c3aed', '#c026d3', '#db2777', '#be123c', '#92400e', '#1e3a8a'],
+
+    _recentColors() { try { return JSON.parse(localStorage.getItem('dg.recentColors') || '[]'); } catch (e) { return []; } },
+
+    _rememberColor(c) {
+        const list = [c, ...this._recentColors().filter(x => x !== c)].slice(0, 10);
+        try { localStorage.setItem('dg.recentColors', JSON.stringify(list)); } catch (e) { /* private mode */ }
+    },
+
+    closeColorPop() {
+        if (!this._cp) return;
+        this._cp.el.remove();
+        document.removeEventListener('mousedown', this._cp.out, true);
+        document.removeEventListener('keydown', this._cp.key, true);
+        this._cp = null;
+    },
+
+    colorPop(input) {
+        this.closeColorPop();
+        const el = document.createElement('div');
+        el.className = 'dg-cp';
+        const cur = (input.value || '#000000').toLowerCase();
+        const sw = c => `<button type="button" class="dg-cp-sw${c === cur ? ' on' : ''}" data-c="${c}" style="background:${c}" title="${c}"></button>`;
+        const recent = this._recentColors();
+        el.innerHTML = '<div class="dg-cp-title">Colours</div><div class="dg-cp-grid">' + this.COLOR_PALETTE.map(sw).join('') + '</div>' +
+            (recent.length ? '<div class="dg-cp-title">Recent</div><div class="dg-cp-grid">' + recent.map(sw).join('') + '</div>' : '') +
+            `<div class="dg-cp-custom"><input class="input input-sm mono" data-hex value="${esc(cur)}" maxlength="7" spellcheck="false" title="#rrggbb, Enter to apply">` +
+            '<label class="btn btn-ghost btn-sm" title="System colour picker">Custom… <input type="color" data-native value="' + esc(cur) + '" hidden></label></div>';
+        const d = input.dataset, sel = '#dg-props input[type=color]' + Object.keys(d).map(k => `[data-${k.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}="${d[k]}"]`).join('');
+        const target = () => input.isConnected ? input : document.querySelector(sel);
+        const apply = (c, final) => {
+            c = c.toLowerCase();
+            if (!/^#[0-9a-f]{6}$/.test(c)) return;
+            const t = target();                          // the panel may have been re-rendered while the popover was open
+            if (!t) return this.closeColorPop();
+            t.value = c;
+            t.dispatchEvent(new Event('input', { bubbles: true }));
+            if (final) { this._rememberColor(c); target().dispatchEvent(new Event('change', { bubbles: true })); this.closeColorPop(); }
+        };
+        el.addEventListener('click', e => {
+            const b = e.target.closest('[data-c]');
+            if (b) apply(b.dataset.c, true);
+            if (e.target.closest('label') && !e.target.matches('input')) e.target.closest('label').querySelector('input').showPicker();
+        });
+        el.addEventListener('keydown', e => { if (e.target.matches('[data-hex]') && e.key === 'Enter') { e.preventDefault(); apply(e.target.value.trim(), true); } });
+        el.querySelector('[data-native]').addEventListener('input', e => apply(e.target.value, false));
+        el.querySelector('[data-native]').addEventListener('change', e => apply(e.target.value, true));
+        document.body.appendChild(el);
+        const r = input.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+        el.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+        el.style.top = (r.bottom + 6 + h > window.innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
+        const out = e => { if (!el.contains(e.target)) this.closeColorPop(); };
+        const key = e => { if (e.key === 'Escape') { e.stopPropagation(); this.closeColorPop(); } };
+        document.addEventListener('mousedown', out, true);
+        document.addEventListener('keydown', key, true);
+        this._cp = { el, out, key };
     },
 
     _propClick(e) {
@@ -1502,6 +1667,13 @@ const Diagrams = {
                 this._autoSize(it);
                 break;
             }
+            case 'imgOriginal': this.snapshot(); it.w = it.nat ? it.nat[0] : it.w; it.h = it.nat ? it.nat[1] : it.h; break;
+            case 'imgFit': {
+                this.snapshot();
+                const r = it.nat ? it.nat[0] / it.nat[1] : it.w / it.h;
+                it.x = 0; it.y = 0; it.w = this.doc.width; it.h = Math.round(it.w / r);
+                break;
+            }
             case 'fitPage': return this.fitPage();
             case 'align': return this.align(arg);
             case 'front': case 'back': return this.order(act);
@@ -1526,11 +1698,11 @@ const Diagrams = {
                 break;
             }
             case 'delKind': {
-                const used = this.doc.items.some(c => c.type === 'chip' && this.R.SIDES.some(s => (c.pins[s] || []).some(p => p.kind === arg)));
+                const used = this.doc.items.some(c => (c.type === 'chip' || c.type === 'conn') && this.R.SIDES.some(s => (c.pins[s] || []).some(p => p.kind === arg)));
                 if (!confirm(`Delete kind "${arg}"?` + (used ? '\nPins of this kind become "free".' : ''))) return;
                 this.snapshot();
                 delete this.doc.kinds[arg];
-                this.doc.items.filter(c => c.type === 'chip').forEach(c => this.R.SIDES.forEach(s =>
+                this.doc.items.filter(c => c.type === 'chip' || c.type === 'conn').forEach(c => this.R.SIDES.forEach(s =>
                     (c.pins[s] || []).forEach(p => { if (p.kind === arg) p.kind = 'free'; })));
                 break;
             }
@@ -1541,12 +1713,12 @@ const Diagrams = {
 
     // ── Pin table ──────────────────────────────────────────────
 
-    _chip() { const it = this.R.byId(this.doc, this.sel[0]); return it && it.type === 'chip' ? it : null; },
+    _chip() { const it = this.R.byId(this.doc, this.sel[0]); return it && (it.type === 'chip' || it.type === 'conn') ? it : null; },
 
     openPins() {
         const c = this._chip();
         if (!c) return;
-        this.$('dg-pins-title').textContent = 'Pins — ' + (c.caption || (c.ic && c.ic.title) || 'chip');
+        this.$('dg-pins-title').textContent = 'Pins — ' + (c.type === 'conn' ? c.title || 'connector' : c.caption || (c.ic && c.ic.title) || 'chip');
         this.$('dg-pins-overlay').classList.add('open');
         this._propUndo = false;
         const sides = this._pinSides(c);
@@ -1630,6 +1802,9 @@ const Diagrams = {
             b.classList.toggle('active', sd === this.pinSide);
             b.querySelector('span').textContent = n;
         });
+        const conn = c.type === 'conn';
+        this.$('dg-pin-layout').hidden = conn;           // a connector has one list: pins in pin-number order
+        this.$('dg-pin-sides').hidden = conn;
         this.$('dg-pin-total').textContent = `${this._pinsCcw(c).length} pins`;
         const auto = c.autoNum !== false;
         this.$('dg-pin-auto').checked = auto;
@@ -1639,7 +1814,7 @@ const Diagrams = {
         const kindSel = (v, i) => `<select class="input input-sm" data-i="${i}" data-f="kind">` +
             [...new Set([...kinds, v || 'free'])].map(k => `<option value="${esc(k)}"${k === (v || 'free') ? ' selected' : ''}>${esc(k)}</option>`).join('') + '</select>';
         const order = { left: 'top → bottom', bottom: 'left → right', right: 'bottom → top', top: 'right → left' }[this.pinSide];
-        this.$('dg-pins-order').textContent = `Rows on the drawing: ${order} (counterclockwise, like a chip)`;
+        this.$('dg-pins-order').textContent = conn ? 'Rows = pin 1, 2, 3… of the connector (placement follows rows / numbering in the properties)' : `Rows on the drawing: ${order} (counterclockwise, like a chip)`;
         this.$('dg-pins-body').innerHTML = !pins.length ? '<div class="tbl-empty">No pins on this side. Add rows or paste them from a spreadsheet.</div>' :
             '<table class="tbl dg-pins"><thead><tr><th>#</th><th>Pin</th><th>Port</th><th>Function / net</th><th>Kind</th><th>Dir</th><th>Note</th><th></th></tr></thead><tbody>' +
             pins.map((p, i) => `<tr data-i="${i}"><td class="faint small">${i + 1}</td>` +
@@ -1685,6 +1860,7 @@ const Diagrams = {
     _pinChanged(rerender, list) {
         const c = this._chip();
         if (c && list) c.pins[this.pinSide] = this._pinRev(this.pinSide) ? list.slice().reverse() : list;
+        if (c && c.type === 'conn') { this._connFit(c); this._detachPins(c); }
         if (c && rerender) this._pinRenumber(c);
         this.markDirty();
         this._schedule();
@@ -1846,12 +2022,43 @@ const Diagrams = {
         return u;
     },
 
+    /** A connector from the library = a copy of its drawing (frame, pins, labels, title) — no legend, no subtitle. The pin kinds it uses are
+     *  added to this diagram when missing. */
+    _connFrom(entry) {
+        const c = JSON.parse(JSON.stringify(entry.conn));
+        delete c.id; c.subtitle = '';
+        c.x = 0; c.y = 0;
+        for (const p of c.pins.left || []) {
+            const k = p.kind || 'free';
+            if (!this.doc.kinds[k] && entry.kinds && entry.kinds[k]) this.doc.kinds[k] = JSON.parse(JSON.stringify(entry.kinds[k]));
+            else if (!this.doc.kinds[k]) p.kind = 'free';
+        }
+        this._connFit(c);
+        return c;
+    },
+
+    /** Wires on pins that no longer exist keep their position as free ends. */
+    _detachPins(c) {
+        const n = ((c.pins && c.pins.left) || []).length;
+        for (const w of this.doc.items.filter(i => i.type === 'wire')) {
+            for (const end of ['from', 'to']) {
+                if (w[end].id === c.id && w[end].pin != null && w[end].pin >= n) {
+                    const a = this.R.anchor(this.doc, w[end]);
+                    w[end] = { x: Math.round(a.x), y: Math.round(a.y) };
+                }
+            }
+        }
+    },
+
     _libFields(u, ref) { return JSON.stringify({ c: u.category || 'custom', t: u.title || ref, p: (u.ports || []).map(q => [q.name, q.type, q.side, q.note || '']) }); },
 
     _fetchLib(name) {
         return App.api('/api/help/diagram?name=' + encodeURIComponent(name)).then(d => {
-            const master = this._master({ items: (d.data && d.data.items) || [] });
-            const e = { ref: name, mtime: d.mtime, master: master || null };
+            const items = (d.data && d.data.items) || [];
+            const master = this._master({ items }) || this.R.connSymbol(items);
+            if (master && !master.title) master.title = (d.data && d.data.title) || name;
+            const conn = !this._master({ items }) && items.find(i => i.type === 'conn');
+            const e = { ref: name, mtime: d.mtime, master: master || null, conn: conn || null, kinds: (d.data && d.data.kinds) || {} };
             this.lib[name] = e;
             return e;
         }).catch(() => { delete this.lib[name]; return null; });
@@ -1950,7 +2157,7 @@ const Diagrams = {
         const comps = this.list.filter(d => d.component && d.name !== this.name &&
             (!q || (d.title + ' ' + d.name + ' ' + this.R.category(d.component.category).label).toLowerCase().includes(q)));
         const groups = [];
-        for (const cl of ['assembly', 'bus', 'component', 'uut', 'station']) {
+        for (const cl of ['assembly', 'bus', 'component', 'uut', 'station', 'connector']) {
             const inCl = comps.filter(d => (d.catalog || 'component') === cl);
             if (cl !== 'component' && cl !== 'bus') { if (inCl.length) groups.push([this.R.CATALOGS[cl].label, inCl]); continue; }
             Object.entries(this.R.COMPONENT_GROUPS).forEach(([g, gr]) => {
@@ -2141,12 +2348,88 @@ const Diagrams = {
         toast(`${lines.length} row(s) pasted`);
     },
 
+    // ── Pictures (pasted / dropped / chosen; stored in help/diagrams/images/) ──
+
+    _onPaste(e) {
+        if (!this.doc || !this.$('dg-pane') || this.$('dg-pane').hidden || this.$('dg-pane').offsetParent === null) return;
+        if (document.querySelector('.modal-overlay.open:not(.dev-float)')) return;
+        if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+        const files = [...(e.clipboardData && e.clipboardData.files || [])].filter(f => /^image\//.test(f.type));
+        e.preventDefault();
+        if (files.length) return files.forEach(f => this.addImage(f));
+        this.paste();
+    },
+
+    pickImage() { this.$('dg-image-file').click(); },
+
+    /** Scale a picture down (max 2000 px on a side), store it on the server and put it behind everything else. */
+    addImage(file, at) {
+        const url = URL.createObjectURL(file), img = new Image();
+        img.onload = () => {
+            URL.revokeObjectURL(url);
+            const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+            const nw = Math.max(1, Math.round(img.naturalWidth * k)), nh = Math.max(1, Math.round(img.naturalHeight * k));
+            const cv = document.createElement('canvas');
+            cv.width = nw; cv.height = nh;
+            const ctx = cv.getContext('2d');
+            ctx.drawImage(img, 0, 0, nw, nh);
+            cv.toBlob(png => {
+                const asJpeg = png.size > 1.5 * 1048576;          // big photos: JPEG keeps the SVG export small
+                if (!asJpeg) return this._uploadImage(png, nw, nh, at);
+                ctx.globalCompositeOperation = 'destination-over'; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, nw, nh);
+                cv.toBlob(jpg => this._uploadImage(jpg, nw, nh, at), 'image/jpeg', 0.88);
+            }, 'image/png');
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); toast('Not a readable image', true); };
+        img.src = url;
+    },
+
+    async _uploadImage(blob, nw, nh, at) {
+        const fd = new FormData();
+        fd.append('file', blob, 'image');
+        try {
+            const r = await fetch('/api/help/diagram/image', { method: 'POST', body: fd });
+            if (r.status === 401) return App.requireLogin();
+            const d = await r.json().catch(() => ({ error: 'HTTP ' + r.status }));
+            if (!r.ok) throw new Error(d.error || 'Upload failed');
+            this.R.imageData[d.name] = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(blob); });
+            const w = Math.round(Math.min(nw, this.doc.width * 0.7)), h = Math.round(w * nh / nw);
+            const rc = this.$('dg-canvas').getBoundingClientRect();
+            const c = at || this._pt({ clientX: rc.left + rc.width / 2, clientY: rc.top + rc.height / 2 });
+            this.snapshot();
+            const it = { type: 'image', src: d.name, x: this._snap(c.x - w / 2), y: this._snap(c.y - h / 2), w, h, opacity: 100, nat: [nw, nh] };
+            it.id = this._id('image');
+            this.doc.items.unshift(it);                      // behind everything: markers and the diagram are drawn over it
+            this.sel = [it.id];
+            this.markDirty(); this.render(); this.renderProps();
+            toast('Picture added — scale it with the handles, set the opacity, draw over it with Callout (M)');
+        } catch (e) { toast(e.message, true); }
+    },
+
+    /** Pictures of the document as data URIs (the exported SVG must not link files). */
+    async _inline(doc) {
+        const need = [...new Set(doc.items.filter(i => i.type === 'image' && i.src && !this.R.imageData[i.src]).map(i => i.src))];
+        await Promise.all(need.map(async src => {
+            try {
+                const r = await fetch(this.R.IMAGE_URL + encodeURIComponent(src));
+                if (!r.ok) return;
+                const b = await r.blob();
+                this.R.imageData[src] = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b); });
+            } catch (e) { /* the SVG then links the file */ }
+        }));
+    },
+
+    async _svg(doc) {
+        doc = doc || this.doc;
+        await this._inline(doc);
+        return this.R.toSvg(doc);
+    },
+
     // ── Save / export / manage ─────────────────────────────────
 
     save(force = false) {
         if (!this.doc) return;
-        const svg = this.R.toSvg(this.doc);
-        App.api('/api/help/diagram/save', { json: { name: this.name, data: this.doc, svg, mtime: this.mtime, force } })
+        this._svg().then(svg => App.api('/api/help/diagram/save', { json: { name: this.name, data: this.doc, svg, mtime: this.mtime, force } }))
             .then(r => {
                 this.mtime = r.mtime; this.dirty = false; this._bar();
                 toast('Saved');
@@ -2169,10 +2452,10 @@ const Diagrams = {
         setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
     },
 
-    exportSvg() { this._download(new Blob([this.R.toSvg(this.doc)], { type: 'image/svg+xml' }), this.name + '.svg'); },
+    exportSvg() { this._svg().then(svg => this._download(new Blob([svg], { type: 'image/svg+xml' }), this.name + '.svg')); },
 
-    exportPng(scale = 2) {
-        const svg = this.R.toSvg(this.doc);
+    async exportPng(scale = 2) {
+        const svg = await this._svg();
         const img = new Image();
         img.onload = () => {
             const cv = document.createElement('canvas');
@@ -2205,8 +2488,7 @@ const Diagrams = {
         }).catch(e => toast(e.message, true));
         if (this.dirty) {
             if (!confirm('Save the changes first?')) return;
-            const svg = this.R.toSvg(this.doc);
-            App.api('/api/help/diagram/save', { json: { name: this.name, data: this.doc, svg, mtime: this.mtime } })
+            this._svg().then(svg => App.api('/api/help/diagram/save', { json: { name: this.name, data: this.doc, svg, mtime: this.mtime } }))
                 .then(go).catch(e => toast(e.message, true));
         } else go();
     },
@@ -2225,16 +2507,38 @@ const Diagrams = {
 
     // ── New diagram ────────────────────────────────────────────
 
+    /** The New dialog starts from the template of the tree group that was clicked (`tpl`); a type select appears only
+     *  where the group has variants (Diagrams, Components, Bus-level modules). */
     openNew(tpl) {
         if (!Help._leaveEditors()) return;
         this._copyMode = false;
+        tpl = tpl || 'pinout';
+        let variants = null;
+        if (tpl === 'pinout') {
+            variants = ['Diagram type', [['pinout', 'Chip / module pinout'], ['block', 'Block diagram'], ['blank', 'Empty']]];
+        } else if (tpl.startsWith('bus:')) {
+            variants = ['Module type', ['prog', 'adapter', 'iso', 'hub', 'dut', 'custom'].map(k => ['bus:' + k, this.R.category(k).label])];
+        } else if (tpl.startsWith('comp:') && !['comp:jig', 'comp:dut'].includes(tpl)) {
+            variants = ['Component type', Object.entries(this.R.CATEGORIES).filter(([k]) => !['jig', 'dut', 'station', 'connector'].includes(k))
+                .map(([k, c]) => ['comp:' + k, c.label])];
+        }
+        this._newTplFixed = variants ? null : tpl;
+        if (variants) {
+            this.$('dg-new-tpl-label').textContent = variants[0];
+            this.$('dg-new-tpl').innerHTML = variants[1].map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+            this.$('dg-new-tpl').value = tpl;
+        }
         this._newMode();
-        if (tpl) this.$('dg-new-tpl').value = tpl;
+        this.$('dg-new-head').textContent = this._newHead(tpl);
         this.$('dg-new-title').value = '';
-        this.$('dg-new-name').value = '';
-        this._newNameTouched = false;
+        this.newInput();
         this.$('dg-new-overlay').classList.add('open');
         this.$('dg-new-title').focus();
+    },
+
+    _newHead(tpl) {
+        const cat = { pinout: 'New diagram', connector: 'New connector pinout', station: 'New test station', 'comp:jig': 'New jig', 'comp:dut': 'New UUT' }[tpl];
+        return cat || (tpl.startsWith('bus:') ? 'New bus-level module' : tpl.startsWith('comp:') ? 'New component' : 'New diagram');
     },
 
     closeNew() { this.$('dg-new-overlay').classList.remove('open'); this._copyMode = false; this._copySrc = null; },
@@ -2243,7 +2547,7 @@ const Diagrams = {
         const src = this._copySrc, copy = this._copyMode && src, m = copy && this._master(src.doc);
         this.$('dg-new-head').textContent = copy ? 'Duplicate diagram' : 'New diagram';
         const show = (id, on) => { this.$(id).style.display = on ? '' : 'none'; };
-        show('dg-new-tpl-field', !copy); show('dg-new-copy', copy); show('dg-new-cat-field', !!m);
+        show('dg-new-tpl-field', !copy && !this._newTplFixed); show('dg-new-copy', copy); show('dg-new-cat-field', !!m);
         if (!copy) return;
         this.$('dg-new-catalog').innerHTML = `<option value="">Auto</option>` + Object.entries(this.R.CATALOGS).map(([k, c]) =>
             `<option value="${k}"${src.doc.catalog === k ? ' selected' : ''}>${esc(c.label)}</option>`).join('');
@@ -2266,8 +2570,7 @@ const Diagrams = {
             let n = sd.name + '_copy', k = 2;
             while (names.has(n)) n = `${sd.name}_copy${k++}`;
             this.$('dg-new-title').value = (sd.doc.title || sd.name) + ' (copy)';
-            this.$('dg-new-name').value = n;
-            this._newNameTouched = false;              // typing a new title renames the file too
+            this.newInput();
             this.$('dg-new-overlay').classList.add('open');
             this.$('dg-new-title').select();
         }).catch(e => toast(e.message, true));
@@ -2287,19 +2590,27 @@ const Diagrams = {
         return data;
     },
 
-    newInput(e) {
-        if (e.target.id === 'dg-new-name') this._newNameTouched = true;
-        else if (!this._newNameTouched) {
-            this.$('dg-new-name').value = e.target.value.trim().replace(/[^\p{L}\p{N}._-]+/gu, '_').replace(/^[_.]+|_+$/g, '').slice(0, 80);
-        }
+    /** File name from the title: letters, digits, . _ - ; made unique with a numeric suffix. */
+    _autoName(title) {
+        const base = title.trim().replace(/[^\p{L}\p{N}._-]+/gu, '_').replace(/^[_.]+|_+$/g, '').slice(0, 80) || 'diagram';
+        const have = new Set(this.list.map(d => d.name.toLowerCase()));
+        let n = base, k = 2;
+        while (have.has(n.toLowerCase())) n = `${base}_${k++}`;
+        return n;
+    },
+
+    newInput() {
+        const t = this.$('dg-new-title').value.trim();
+        this.$('dg-new-path').textContent = t ? `help/diagrams/${this._autoName(t)}.json` : '';
     },
 
     submitNew() {
-        const name = this.$('dg-new-name').value.trim(), title = this.$('dg-new-title').value.trim() || name;
-        if (!name) return toast('Enter a name', true);
-        const data = this._copyMode ? this._copyData(title) : this.template(this.$('dg-new-tpl').value, title);
+        const title = this.$('dg-new-title').value.trim();
+        if (!title) return toast('Enter a title', true);
+        const name = this._autoName(title);
+        const data = this._copyMode ? this._copyData(title) : this.template(this._newTplFixed || this.$('dg-new-tpl').value, title);
         const ownCopy = this._copyMode && this._copySrc && this._copySrc.own;
-        App.api('/api/help/diagram/create', { json: { name, data, svg: this.R.toSvg(data) } }).then(r => {
+        this._svg(data).then(svg => App.api('/api/help/diagram/create', { json: { name, data, svg } })).then(r => {
             this.closeNew();
             if (ownCopy) this.dirty = false;           // the copy carries the changes; the original stays as saved
             return this.loadList().then(() => this.open(r.name));
@@ -2317,12 +2628,21 @@ const Diagrams = {
             add({ type: 'legend', x: 60, y: 140, kinds: null, style: 'tags' });
             const chip = add(this._newItem('chip', { x: 550, y: 380 }));
             Object.assign(chip, { w: 600, h: 600 });
-            chip.pins.left[0] = { n: 1, port: 'PA0', fn: 'LED_RUN', kind: 'out', badge: '', note: 'status LED' };
-            chip.pins.left[1] = { n: 2, port: 'PA1', fn: 'BTN_START', kind: 'in', badge: '', note: 'pull-up' };
-            chip.pins.left[2] = { n: 3, port: 'PA2', fn: 'UART_TX', kind: 'bus', badge: 'UART1', note: 'debug' };
-            chip.pins.left[3] = { n: 4, port: 'PA3', fn: 'UART_RX', kind: 'bus', badge: 'UART1', note: 'debug' };
+            chip.pins.left[0] = { n: 1, port: 'PA0', fn: 'LED_RUN', kind: 'free', badge: '', note: 'status LED' };
+            chip.pins.left[1] = { n: 2, port: 'PA1', fn: 'BTN_START', kind: 'free', badge: '', note: 'pull-up' };
             chip.pins.left[7] = { n: 8, port: 'GND', fn: 'GND', kind: 'pwr', badge: '', note: '' };
             chip.pins.bottom[0] = { n: 9, port: 'VCC', fn: '3V3', kind: 'pwr', badge: '', note: '' };
+        } else if (kind === 'connector') {
+            Object.assign(doc, { width: 1100, height: 560, catalog: 'connector' });
+            add({ type: 'text', x: 60, y: 98, text: 'Connector pinout: pin number → signal. Double-click the connector to edit the pins.', size: 16, color: '#6b7280' });
+            add({ type: 'legend', x: 60, y: 140, kinds: null, style: 'tags' });
+            const c = add(this._newItem('conn', { x: 500, y: 260 }));
+            Object.assign(c, { title: 'J1 · Debug', subtitle: '2×5 header, 1.27 mm' });
+            const set = (i, port, fn, kind, note = '') => Object.assign(c.pins.left[i], { port, fn, kind, note });
+            set(0, '3V3', '3V3', 'pwr'); set(1, 'SWDIO', 'SWDIO', 'free', 'PA13'); set(2, 'GND', 'GND', 'pwr');
+            set(3, 'SWCLK', 'SWCLK', 'free', 'PA14'); set(4, 'GND', 'GND', 'pwr'); set(5, 'SWO', 'SWO', 'free', 'PB3');
+            set(8, 'GND', 'GND', 'pwr'); set(9, 'NRST', 'NRST', 'free');
+            this._connFit(c);
         } else if (kind === 'station') {
             Object.assign(doc, { width: 1800, height: 1100, catalog: 'station' });
             add({ type: 'text', x: 60, y: 98, text: 'Test station: place instruments, jigs and the DUT with the Unit tool (U), connect their ports with wires.', size: 16, color: '#6b7280' });
