@@ -1,0 +1,32 @@
+{
+ "conn": {
+  "baud": "9600",
+  "bytesize": "8",
+  "host": "",
+  "netport": "502",
+  "parity": "N",
+  "port": "/dev/ttyUSB0",
+  "stopbits": "1",
+  "timeout": "300",
+  "transport": "rtu"
+ },
+ "macros": [
+  {
+   "addr": "0",
+   "auto": false,
+   "count": "10",
+   "cycle": false,
+   "fmt": "u16",
+   "fn": "3",
+   "name": "Holding 0…9",
+   "note": "",
+   "unit": "1",
+   "values": ""
+  }
+ ],
+ "name": "WaweShare MB",
+ "note": "[[05 0 =1]] [[05 0 =0]] - Rel1 - PSU to A \n[[05 1 =1]] [[05 1 =0]] - Rel2 - PSU to B\n[[05 2 =1]] [[05 2 =0]] - Rel3 - SG ch2 to A (FET LOAD MUX)\n[[05 3 =1]] [[05 3 =0]] - Rel4 - SG ch2 to B (FET LOAD MUX)\n[[05 4 =1]] [[05 4 =0]] - Rel5 - SG ch1 direct to A\n[[05 5 =1]] [[05 5 =0]] - Rel6 - SG ch1 direct to B\n[[05 6 =1]] [[05 6 =0]] - Rel7 - Discherge A\n[[05 7 =1]] [[05 7 =0]] - Rel8 - Discharge B",
+ "order": 4,
+ "panel": [],
+ "period": 1000
+}

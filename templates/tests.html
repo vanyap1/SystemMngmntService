@@ -134,6 +134,8 @@
         </div>
     </div>
 </div>
+{% include 'partials/chart_modal.html' %}
 {% endblock %}
 
-{% block scripts %}<script src="{{ asset('js/tests.js') }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ asset('js/chart_view.js') }}"></script>
+<script src="{{ asset('js/tests.js') }}"></script>{% endblock %}

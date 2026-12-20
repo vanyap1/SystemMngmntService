@@ -1,0 +1,20 @@
+step,measurement,low,high,unit,basis
+T0,S3 residual after 300 ms discharge,-0.1,0.1,V,safety
+T0,S1 residual after 300 ms discharge,-0.1,0.1,V,safety
+T1,S1 DC at 0.5 V bias,0.47,0.53,V,contact F3/S1/S4 + DC path
+T1,S3 DC at 0.5 V bias,0.47,0.53,V,"contact F3/S3/S4, no short"
+T1,DP711 current after 100 ms,0,0.005,A,no short / gross leakage
+T2,forward |H| mask 100 Hz-100 kHz,mask,mask,dB,MC envelope ±1.5 dB
+T2,S1 level at 1 kHz (contact F1),0.002,0.03,Vpk,F1/S1 contact
+T3,reverse |H| mask 1 kHz-3 MHz,mask,mask,dB,MC envelope ±2.0 dB
+T3,reverse |H| mask 3-30 MHz (C2 signature),mask,mask,dB,"MC envelope ±4.0 dB, golden-board"
+T4,C_total from 0.1 A ramp,0.0010998,0.0017202,F,C1+C3+C5 ±20 % + 2 % meas
+T4,droop rate at 2 V,0,0.0152482,V/s,3× nominal; reversed cap ≫
+T5,t_half_S1_us,85.411,128.296,µs,MC envelope ±10 % span
+T5,S3_jump_V,1.24857,1.7094,V,MC envelope ±10 % span
+T5,L1_rolloff_ratio,0.965835,1.03001,-,MC envelope ±10 % span
+T6,S3_100us_V,0.722742,1.0061,V,MC envelope ±10 % span
+T6,S1_peak_V,0.805891,1.11899,V,MC envelope ±10 % span
+T6,S3_50us_V,1.01699,1.32444,V,MC envelope ±10 % span
+T7,droop rate at 12 V,0,0.117021,V/s,3× nominal
+T8,S3 after final discharge,-0.1,0.1,V,safety

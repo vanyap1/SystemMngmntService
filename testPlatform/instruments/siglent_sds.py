@@ -35,6 +35,7 @@ class SiglentSDS(ScpiInstrument):
     """Common driver of the SDS800X HD series; MODEL / CHANNELS come from the model class."""
     DEFAULT_PORT = 5025
     CHANNELS = 4
+    BLOCK_PREFIX = True                  # the preamble answer is "DESC,#9..."
     SETTLE = 0.3                         # s for the measurements to follow a changed setting / source
 
     def __init__(self, host: str = "192.168.1.75", port: int = DEFAULT_PORT, timeout: float = 5.0) -> None:
@@ -121,6 +122,15 @@ class SiglentSDS(ScpiInstrument):
 
     def getScale(self, ch: int) -> float:
         return self._number(f":{self._ch(ch)}:SCALe?")
+
+    def fitScale(self, ch: int, volts_pp: float, fill: float = 0.6) -> float:
+        """Smallest 1-2-5 vertical scale at which ``volts_pp`` takes at most ``fill`` of the 8 divisions
+        (clipping starts near ±4.2 divisions); sets it and returns V/div. 500 µV/div … 10 V/div."""
+        need = max(abs(float(volts_pp)), 1e-9) / (8 * fill)
+        steps = [m * 10.0 ** e for e in range(-4, 1) for m in (1, 2, 5)] + [10.0]
+        step = next((x for x in steps if x >= need and x >= 5e-4), 10.0)
+        self.setScale(ch, step)
+        return step
 
     def setOffset(self, ch: int, volts: float) -> None:
         self.write(f":{self._ch(ch)}:OFFSet {float(volts):.6g}")
@@ -311,6 +321,8 @@ class SiglentSDS(ScpiInstrument):
             raise InstrumentError(f"waveform preamble not understood ({len(pre)} bytes)")
         total = struct.unpack_from("<i", pre, 116)[0]
         vdiv, voff, code_div = struct.unpack_from("<fff", pre, 156)
+        if total <= 0 or not code_div:
+            raise InstrumentError(f"CH{ch}: the scope has no waveform data (empty acquisition)")
         dt = struct.unpack_from("<f", pre, 176)[0]
         t0 = struct.unpack_from("<d", pre, 180)[0]
         probe = struct.unpack_from("<f", pre, 328)[0] or 1.0

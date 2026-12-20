@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="460" viewBox="0 0 900 460" font-family="sans-serif" font-size="12">
+<rect width="900" height="460" fill="#fff"/>
+<text x="450.0" y="22" text-anchor="middle" font-size="15" font-weight="bold">Gain forward A -> B</text>
+<line x1="72.0" y1="38" x2="72.0" y2="404" stroke="#ddd"/>
+<text x="72.0" y="420" text-anchor="middle" fill="#444">100</text>
+<line x1="341.3" y1="38" x2="341.3" y2="404" stroke="#ddd"/>
+<text x="341.3" y="420" text-anchor="middle" fill="#444">1k</text>
+<line x1="610.7" y1="38" x2="610.7" y2="404" stroke="#ddd"/>
+<text x="610.7" y="420" text-anchor="middle" fill="#444">10k</text>
+<line x1="880.0" y1="38" x2="880.0" y2="404" stroke="#ddd"/>
+<text x="880.0" y="420" text-anchor="middle" fill="#444">100k</text>
+<line x1="72" y1="383.1" x2="880" y2="383.1" stroke="#ddd"/>
+<text x="66" y="387.1" text-anchor="end" fill="#444">-25</text>
+<line x1="72" y1="317.4" x2="880" y2="317.4" stroke="#ddd"/>
+<text x="66" y="321.4" text-anchor="end" fill="#444">-20</text>
+<line x1="72" y1="251.7" x2="880" y2="251.7" stroke="#ddd"/>
+<text x="66" y="255.7" text-anchor="end" fill="#444">-15</text>
+<line x1="72" y1="186.0" x2="880" y2="186.0" stroke="#ddd"/>
+<text x="66" y="190.0" text-anchor="end" fill="#444">-10</text>
+<line x1="72" y1="120.3" x2="880" y2="120.3" stroke="#ddd"/>
+<text x="66" y="124.3" text-anchor="end" fill="#444">-5</text>
+<line x1="72" y1="54.6" x2="880" y2="54.6" stroke="#ddd"/>
+<text x="66" y="58.6" text-anchor="end" fill="#444">0</text>
+<rect x="72" y="38" width="808" height="366" fill="none" stroke="#888"/>
+<text x="476.0" y="438" text-anchor="middle">frequency, Hz</text>
+<text transform="translate(16 221.0) rotate(-90)" text-anchor="middle">gain, dB</text>
+<path d="M72.0 54.6 L139.3 54.8 L206.7 55.7 L274.0 59.0 L341.3 68.6 L408.7 86.7 L476.0 109.9 L543.3 142.3 L610.7 187.2 L678.0 242.3 L745.3 304.2 L812.7 362.2 L880.0 387.4" fill="none" stroke="#1b9e77" stroke-width="2"/>
+<circle cx="72.0" cy="54.6" r="2.8" fill="#1b9e77"/>
+<circle cx="139.3" cy="54.8" r="2.8" fill="#1b9e77"/>
+<circle cx="206.7" cy="55.7" r="2.8" fill="#1b9e77"/>
+<circle cx="274.0" cy="59.0" r="2.8" fill="#1b9e77"/>
+<circle cx="341.3" cy="68.6" r="2.8" fill="#1b9e77"/>
+<circle cx="408.7" cy="86.7" r="2.8" fill="#1b9e77"/>
+<circle cx="476.0" cy="109.9" r="2.8" fill="#1b9e77"/>
+<circle cx="543.3" cy="142.3" r="2.8" fill="#1b9e77"/>
+<circle cx="610.7" cy="187.2" r="2.8" fill="#1b9e77"/>
+<circle cx="678.0" cy="242.3" r="2.8" fill="#1b9e77"/>
+<circle cx="745.3" cy="304.2" r="2.8" fill="#1b9e77"/>
+<circle cx="812.7" cy="362.2" r="2.8" fill="#1b9e77"/>
+<circle cx="880.0" cy="387.4" r="2.8" fill="#1b9e77"/>
+<line x1="82" y1="454" x2="106" y2="454" stroke="#1b9e77" stroke-width="2"/>
+<text x="112" y="458" fill="#222">measured</text>
+<path d="M72.0 54.8 L139.3 54.8 L206.7 55.3 L274.0 58.0 L341.3 67.3 L408.7 85.6 L476.0 111.3 L543.3 146.3 L610.7 197.9 L678.0 260.9 L745.3 327.1 L812.7 373.8 L880.0 384.6" fill="none" stroke="#1f78b4" stroke-width="2" stroke-dasharray="7 4"/>
+<circle cx="72.0" cy="54.8" r="2.8" fill="#1f78b4"/>
+<circle cx="139.3" cy="54.8" r="2.8" fill="#1f78b4"/>
+<circle cx="206.7" cy="55.3" r="2.8" fill="#1f78b4"/>
+<circle cx="274.0" cy="58.0" r="2.8" fill="#1f78b4"/>
+<circle cx="341.3" cy="67.3" r="2.8" fill="#1f78b4"/>
+<circle cx="408.7" cy="85.6" r="2.8" fill="#1f78b4"/>
+<circle cx="476.0" cy="111.3" r="2.8" fill="#1f78b4"/>
+<circle cx="543.3" cy="146.3" r="2.8" fill="#1f78b4"/>
+<circle cx="610.7" cy="197.9" r="2.8" fill="#1f78b4"/>
+<circle cx="678.0" cy="260.9" r="2.8" fill="#1f78b4"/>
+<circle cx="745.3" cy="327.1" r="2.8" fill="#1f78b4"/>
+<circle cx="812.7" cy="373.8" r="2.8" fill="#1f78b4"/>
+<circle cx="880.0" cy="384.6" r="2.8" fill="#1f78b4"/>
+<line x1="272" y1="454" x2="296" y2="454" stroke="#1f78b4" stroke-width="2" stroke-dasharray="7 4"/>
+<text x="302" y="458" fill="#222">golden</text>
+</svg>

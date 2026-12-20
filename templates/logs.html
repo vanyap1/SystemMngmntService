@@ -80,6 +80,8 @@
         <div class="modal-body" id="sa-body"></div>
     </div>
 </div>
+{% include 'partials/chart_modal.html' %}
 {% endblock %}
 
-{% block scripts %}<script src="{{ asset('js/logs.js') }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ asset('js/chart_view.js') }}"></script>
+<script src="{{ asset('js/logs.js') }}"></script>{% endblock %}

@@ -345,6 +345,11 @@ static/
   /dev/ttyUSB0 (115200, unit 1, only fn 03) may be read by hand — never written.
 - Serial number from the UI reaches the script as `--sn <serial>` (validated by `SERIAL_PATTERN`); scripts read
   it via `ts.serial`. It is part of the log file name (`__<serial>`, see `LOG_PATTERN`) and the log header.
+- Charts on steps: `TestStrategy.attachChart()` → `@@CHART {json}` → `test_runner.clean_chart()` (limits on curves / points) →
+  `testLogs/<log base>.charts/<n>.json`, the step gets `chart` + `chart_base`, the log a line `# chart <n>.json <title>`
+  (parsed by `test_logs`, deleted with the log). Popup `static/js/chart_view.js` (`ChartView.open(base, file)`,
+  `partials/chart_modal.html`) is shared by the Run and Logs pages; endpoint `/api/tests/chart/<base>/<n>.json` is public
+  with the tests feature. Colours from CSS variables only.
 - Page: `routes/tests.py`, `templates/tests.html`, `static/js/tests.js`, `static/css/tests.css`.
 - Log viewer: `core/test_logs.py` (parser + cache, filters, statistics), `routes/logs.py`, `templates/logs.html`,
   `static/js/logs.js`, `static/css/logs.css`. It parses the text format written by `TestRunner._add_result` /

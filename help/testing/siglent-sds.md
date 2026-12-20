@@ -1,7 +1,7 @@
 # Oscilloscope Siglent SDS802X HD (SDS800X HD series)
 
 Driver `testPlatform/instruments/siglent_sds802xhd.py` (class `SIGLENT_SDS802XHD`, 2 channels, 70 MHz, 2 GSa/s,
-12 bit) on top of the common SDS800X HD driver `testPlatform/instruments/siglent_sds.py` (`SiglentSDS`). LAN, raw
+12 bit; the 4-channel SDS804X HD is `siglent_sds804xhd.py` / `SIGLENT_SDS804XHD`, same functions) on top of the common SDS800X HD driver `testPlatform/instruments/siglent_sds.py` (`SiglentSDS`). LAN, raw
 SCPI socket port **5025**. One line per function: in the code editor's **?** window hover a line and press
 *Insert* or *Copy*. Channels are `1`, `2` (`1` … `4` on the 4-channel models); values in V, s, Hz.
 
@@ -65,6 +65,7 @@ scope.setTriggerLevel(0.5)                      # V
 scope.setChannel(1, True)                       # show / hide a channel
 scope.isChannelOn(1)                            # True / False
 scope.setScale(1, 0.05)                         # V/div
+scope.fitScale(1, 0.12)                          # smallest 1-2-5 V/div where 0.12 Vpp fills ≤ 60 % of the screen; returns it
 scope.getScale(1)
 scope.setOffset(1, 0)                           # V
 scope.getOffset(1)

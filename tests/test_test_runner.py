@@ -159,3 +159,53 @@ class Runs(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Charts(unittest.TestCase):
+    """@@CHART: validation, storage next to the log, attachment to the step, endpoint, parser, deletion."""
+    r = test_runner.runner
+
+    def test_clean_chart(self):
+        c = test_runner.clean_chart({'title': 'T', 'xlog': 1, 'series': [
+            {'name': 'a', 'points': [[1, 2], [2, None], ['x', 1], [3, float('nan')], [4]]}, {'name': 'empty', 'points': []}]})
+        self.assertEqual(c['series'], [{'name': 'a', 'points': [[1.0, 2.0], [2.0, None], [3.0, None]]}])
+        self.assertTrue(c['xlog'])
+        self.assertIsNone(test_runner.clean_chart({'series': [{'points': [['a', 'b']]}]}))
+        self.assertIsNone(test_runner.clean_chart('x'))
+        big = test_runner.clean_chart({'series': [{'name': str(i), 'points': [[j, j] for j in range(10000)]} for i in range(12)]})
+        self.assertEqual(len(big['series']), test_runner.MAX_CHART_SERIES)
+        self.assertEqual(len(big['series'][0]['points']), test_runner.MAX_CHART_POINTS)
+
+    def test_names(self):
+        self.assertIsNone(test_runner.chart_path('../x', '1.json'))
+        self.assertIsNone(test_runner.chart_path('20260101_100000_demo_x_test', '../1.json'))
+        self.assertTrue(test_runner.chart_path('20260101_100000_demo_x_test__SN1', '12.json'))
+
+    def test_run_attaches_charts_to_steps(self):
+        config.CFG['show_demo_tests'] = True
+        self.r.start('demo_chart_test.py', serial='CH1')
+        self.assertTrue(wait(lambda: not self.r.is_running()))
+        run = self.r.run
+        self.assertEqual(run.state, 'PASS')
+        rows = [x for x in run.results if x.get('chart')]
+        self.assertEqual([x['name'] for x in rows], ['Gain at 100 Hz', 'Pulse captured'])
+        base = rows[0]['chart_base']
+        self.assertTrue(run.log_name.startswith(base))
+        path = test_runner.chart_path(base, rows[0]['chart']['file'])
+        self.assertTrue(os.path.isfile(path))
+        c = client(logged_in=True)
+        data = c.get(f"/api/tests/chart/{base}/{rows[0]['chart']['file']}").get_json()
+        self.assertEqual(data['title'], 'Gain')
+        self.assertEqual([s['name'] for s in data['series']], ['measured', 'limit'])
+        self.assertEqual(c.get(f"/api/tests/chart/{base}/9.json").status_code, 404)
+        self.assertEqual(c.get(f"/api/tests/chart/{base}/..%2Fx.json").status_code, 404)
+        # the log viewer sees the same attachment
+        from core import test_logs
+        log = test_logs.parse(run.log_name)
+        got = [i for i in log['items'] if i.get('chart')]
+        self.assertEqual([i['name'] for i in got], ['Gain at 100 Hz', 'Pulse captured'])
+        self.assertEqual(got[0]['chart_base'], base)
+        self.assertEqual(c.get('/api/logs/view/' + run.log_name).get_json()['items'][0]['name'], 'Low-pass response')
+        # deleting the log removes its charts
+        test_runner.delete_logs(run.log_name)
+        self.assertFalse(os.path.isdir(test_runner.chart_dir(base)))

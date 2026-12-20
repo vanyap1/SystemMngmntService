@@ -165,6 +165,13 @@ class PublicAccess(unittest.TestCase):
                 self.assertIn(self.c.get(url).status_code, (302, 401))
         self.assertEqual(self.c.post('/api/tests/start', json={}).status_code, 401)
 
+    def test_chart_endpoint_follows_the_tests_feature(self):
+        url = '/api/tests/chart/20260101_100000_demo_x_test/1.json'
+        self.set()
+        self.assertEqual(self.c.get(url).status_code, 401)
+        self.set(home='tests')
+        self.assertEqual(self.c.get(url).status_code, 404)                  # open (the file does not exist)
+
     def test_test_machine(self):
         self.set(home='tests')
         r = self.c.get('/')

@@ -156,6 +156,7 @@ class ScpiInstrument:
     DEFAULT_BAUD = 115200
     TERM = "\n"                       # line end of commands and answers
     WRITE_DELAY = 0.0                 # pause after a command without an answer (slow serial instruments)
+    BLOCK_PREFIX = False              # answers to block queries may start with a text prefix ending in a comma
     SKIP_EMPTY = False                # skip empty lines in answers (Siglent sends one after an error answer)
     MODEL = ""                        # model in *IDN? of a model class, checked by checkModel()
     INVALID = 9.0e37                  # SCPI "no valid value" (9.9E37 overload / not measurable)
@@ -240,6 +241,12 @@ class ScpiInstrument:
         def go():
             self.link.write(cmd.encode("ascii") + self.TERM.encode())
             head = self.link.read_exact(2)
+            if head[:1] != b"#" and self.BLOCK_PREFIX:       # e.g. "DESC,#9..." - skip up to the comma
+                for _ in range(24):
+                    if head[-1:] == b",":
+                        break
+                    head = head[1:] + self.link.read_exact(1)
+                head = self.link.read_exact(2) if head[-1:] == b"," else head
             if head[:1] != b"#":
                 rest = self.link.readline()
                 raise InstrumentError(f"{cmd}: not a binary block: {(head + rest)[:60]!r}")

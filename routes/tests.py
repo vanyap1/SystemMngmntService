@@ -88,6 +88,17 @@ def _log_path(name):
     return path if path and os.path.isfile(path) else None
 
 
+@bp.route('/api/tests/chart/<base>/<name>')
+@public_or_login('tests')
+def api_chart(base, name):
+    """A chart a test step attached (stored next to the run log, see test_runner.clean_chart)."""
+    path = test_runner.chart_path(base, name)
+    if not path or not os.path.isfile(path):
+        return jsonify({'error': 'Chart not found'}), 404
+    with open(path, 'r', encoding='utf-8') as f:
+        return f.read(), 200, {'Content-Type': 'application/json'}
+
+
 @bp.route('/api/tests/stats')
 @public_or_login('tests')
 def api_stats():

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="460" viewBox="0 0 900 460" font-family="sans-serif" font-size="12">
+<rect width="900" height="460" fill="#fff"/>
+<text x="450.0" y="22" text-anchor="middle" font-size="15" font-weight="bold">Tone levels forward A -> B</text>
+<line x1="72.0" y1="38" x2="72.0" y2="404" stroke="#ddd"/>
+<text x="72.0" y="420" text-anchor="middle" fill="#444">100</text>
+<line x1="341.3" y1="38" x2="341.3" y2="404" stroke="#ddd"/>
+<text x="341.3" y="420" text-anchor="middle" fill="#444">1k</text>
+<line x1="610.7" y1="38" x2="610.7" y2="404" stroke="#ddd"/>
+<text x="610.7" y="420" text-anchor="middle" fill="#444">10k</text>
+<line x1="880.0" y1="38" x2="880.0" y2="404" stroke="#ddd"/>
+<text x="880.0" y="420" text-anchor="middle" fill="#444">100k</text>
+<line x1="72" y1="338.0" x2="880" y2="338.0" stroke="#ddd"/>
+<text x="66" y="342.0" text-anchor="end" fill="#444">100m</text>
+<line x1="72" y1="254.5" x2="880" y2="254.5" stroke="#ddd"/>
+<text x="66" y="258.5" text-anchor="end" fill="#444">1</text>
+<line x1="72" y1="171.1" x2="880" y2="171.1" stroke="#ddd"/>
+<text x="66" y="175.1" text-anchor="end" fill="#444">10</text>
+<line x1="72" y1="87.7" x2="880" y2="87.7" stroke="#ddd"/>
+<text x="66" y="91.7" text-anchor="end" fill="#444">100</text>
+<rect x="72" y="38" width="808" height="366" fill="none" stroke="#888"/>
+<text x="476.0" y="438" text-anchor="middle">frequency, Hz</text>
+<text transform="translate(16 221.0) rotate(-90)" text-anchor="middle">level, mV peak</text>
+<path d="M72.0 54.6 L139.3 74.8 L206.7 94.1 L274.0 111.5 L341.3 124.7 L408.7 131.8 L476.0 134.1 L543.3 133.8 L610.7 133.7 L678.0 134.4 L745.3 136.0 L812.7 137.2 L880.0 135.2" fill="none" stroke="#1b9e77" stroke-width="2"/>
+<circle cx="72.0" cy="54.6" r="2.8" fill="#1b9e77"/>
+<circle cx="139.3" cy="74.8" r="2.8" fill="#1b9e77"/>
+<circle cx="206.7" cy="94.1" r="2.8" fill="#1b9e77"/>
+<circle cx="274.0" cy="111.5" r="2.8" fill="#1b9e77"/>
+<circle cx="341.3" cy="124.7" r="2.8" fill="#1b9e77"/>
+<circle cx="408.7" cy="131.8" r="2.8" fill="#1b9e77"/>
+<circle cx="476.0" cy="134.1" r="2.8" fill="#1b9e77"/>
+<circle cx="543.3" cy="133.8" r="2.8" fill="#1b9e77"/>
+<circle cx="610.7" cy="133.7" r="2.8" fill="#1b9e77"/>
+<circle cx="678.0" cy="134.4" r="2.8" fill="#1b9e77"/>
+<circle cx="745.3" cy="136.0" r="2.8" fill="#1b9e77"/>
+<circle cx="812.7" cy="137.2" r="2.8" fill="#1b9e77"/>
+<circle cx="880.0" cy="135.2" r="2.8" fill="#1b9e77"/>
+<line x1="82" y1="454" x2="106" y2="454" stroke="#1b9e77" stroke-width="2"/>
+<text x="112" y="458" fill="#222">driven side</text>
+<path d="M72.0 54.7 L139.3 74.8 L206.7 94.5 L274.0 112.9 L341.3 129.1 L408.7 142.0 L476.0 151.7 L543.3 161.6 L610.7 175.8 L678.0 194.0 L745.3 215.2 L812.7 234.8 L880.0 240.9" fill="none" stroke="#1f78b4" stroke-width="2"/>
+<circle cx="72.0" cy="54.7" r="2.8" fill="#1f78b4"/>
+<circle cx="139.3" cy="74.8" r="2.8" fill="#1f78b4"/>
+<circle cx="206.7" cy="94.5" r="2.8" fill="#1f78b4"/>
+<circle cx="274.0" cy="112.9" r="2.8" fill="#1f78b4"/>
+<circle cx="341.3" cy="129.1" r="2.8" fill="#1f78b4"/>
+<circle cx="408.7" cy="142.0" r="2.8" fill="#1f78b4"/>
+<circle cx="476.0" cy="151.7" r="2.8" fill="#1f78b4"/>
+<circle cx="543.3" cy="161.6" r="2.8" fill="#1f78b4"/>
+<circle cx="610.7" cy="175.8" r="2.8" fill="#1f78b4"/>
+<circle cx="678.0" cy="194.0" r="2.8" fill="#1f78b4"/>
+<circle cx="745.3" cy="215.2" r="2.8" fill="#1f78b4"/>
+<circle cx="812.7" cy="234.8" r="2.8" fill="#1f78b4"/>
+<circle cx="880.0" cy="240.9" r="2.8" fill="#1f78b4"/>
+<line x1="272" y1="454" x2="296" y2="454" stroke="#1f78b4" stroke-width="2"/>
+<text x="302" y="458" fill="#222">output side</text>
+<path d="M72.0 104.1 L139.3 206.6 L206.7 303.2 L274.0 179.2 L341.3 279.1 L408.7 378.1 L476.0 349.0 L543.3 387.4 L610.7 330.4 L678.0 353.1 L745.3 377.1 L812.7 380.2 L880.0 363.2" fill="none" stroke="#d95f02" stroke-width="2" stroke-dasharray="7 4"/>
+<circle cx="72.0" cy="104.1" r="2.8" fill="#d95f02"/>
+<circle cx="139.3" cy="206.6" r="2.8" fill="#d95f02"/>
+<circle cx="206.7" cy="303.2" r="2.8" fill="#d95f02"/>
+<circle cx="274.0" cy="179.2" r="2.8" fill="#d95f02"/>
+<circle cx="341.3" cy="279.1" r="2.8" fill="#d95f02"/>
+<circle cx="408.7" cy="378.1" r="2.8" fill="#d95f02"/>
+<circle cx="476.0" cy="349.0" r="2.8" fill="#d95f02"/>
+<circle cx="543.3" cy="387.4" r="2.8" fill="#d95f02"/>
+<circle cx="610.7" cy="330.4" r="2.8" fill="#d95f02"/>
+<circle cx="678.0" cy="353.1" r="2.8" fill="#d95f02"/>
+<circle cx="745.3" cy="377.1" r="2.8" fill="#d95f02"/>
+<circle cx="812.7" cy="380.2" r="2.8" fill="#d95f02"/>
+<circle cx="880.0" cy="363.2" r="2.8" fill="#d95f02"/>
+<line x1="462" y1="454" x2="486" y2="454" stroke="#d95f02" stroke-width="2" stroke-dasharray="7 4"/>
+<text x="492" y="458" fill="#222">noise next to tone</text>
+</svg>

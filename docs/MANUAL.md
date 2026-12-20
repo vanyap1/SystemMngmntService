@@ -384,6 +384,7 @@ test cannot start on the Tests page while it runs (and vice versa). Starting rel
 | GET | `/api/logs/view/<name>` | login, or public with `public.home = tests` | One log parsed into header, steps, sections, output, operator Q/A, footer |
 | GET | `/api/logs/step?name=&…filters` | login, or public with `public.home = tests` | One step across the filtered runs: values, min/mean/max/σ, Cpk |
 | GET | `/api/logs/export.csv?…filters` | login, or public with `public.home = tests` | Filtered runs as CSV (one row per run) |
+| GET | `/api/tests/chart/<log base>/<n>.json` | login, or public with `public.home = tests` | Chart a step attached with `ts.attachChart` (stored in `testLogs/<log base>.charts/`) |
 | GET | `/api/tests/stats?script=` | login, or public with `public.home = tests` | Board counts per verdict for a script |
 | GET | `/api/git/repos`, `/api/git/status?repo=`, `/api/git/summary?repo=`, `/api/git/diff?repo=&path=` | login | Repositories (project, panel, docs), full status + problems, badge counts, diff of a changed file |
 | POST | `/api/git/commit`, `/branch`, `/checkout`, `/branch_delete`, `/fetch`, `/pull`, `/push`, `/discard`, `/reset`, `/fix`, `/identity` | login | Git actions `{repo, …}`; every answer carries the new status |

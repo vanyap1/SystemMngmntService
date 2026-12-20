@@ -2,6 +2,7 @@
 
 Protocol with the scripts (see testPlatform/testStrategy.py), active when TEST_RUNNER=1:
   * ``@@RESULT {json}`` - a test step result;
+  * ``@@CHART {json}`` - an XY chart attached to the last step (stored next to the log, see ``clean_chart``);
   * ``@@PROMPT {json}`` - the script waits for operator input; the answer is written as a
     ``{"id": n, "value": ...}`` line to the pipe whose fd is in TEST_RUNNER_ANSWER_FD.
 Every other output line is kept as raw output. Only one test runs at a time
@@ -11,6 +12,7 @@ import ast
 import json
 import os
 import re
+import shutil
 import signal
 import socket
 import subprocess
@@ -23,6 +25,12 @@ from core import config
 
 RESULT_PREFIX = '@@RESULT '
 PROMPT_PREFIX = '@@PROMPT '
+CHART_PREFIX = '@@CHART '
+CHART_DIR_SUFFIX = '.charts'      # <log base>.charts/<n>.json next to the log
+CHART_NAME = re.compile(r'^\d{1,4}\.json$')
+CHART_BASE = re.compile(r'^\d{8}_\d{6}_.+?_test(?:__[\w\-.]+)?$')
+MAX_CHARTS = 40
+MAX_CHART_SERIES, MAX_CHART_POINTS = 8, 6000
 PROMPT_TYPES = ('number', 'text', 'choice', 'buttons')
 MAX_TEXT_ANSWER = 1000
 SCRIPT_PATTERN = re.compile(r'^[\w\-]+_test\.py$')
@@ -56,6 +64,41 @@ def list_scripts():
         names = [n for n in names if not n.lower().startswith('demo')]
     return [{'name': n, 'description': _script_description(os.path.join(tests_dir, n))}
             for n in names]
+
+
+def _num(v):
+    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and abs(v) != float('inf') else None
+
+
+def clean_chart(obj):
+    """Validated chart from a script: {title, xlabel, ylabel, xlog, ylog, xunit, yunit, series[{name, points}]}
+    (limits on curves / points, numbers only; y may be None = gap). None when nothing drawable is left."""
+    if not isinstance(obj, dict):
+        return None
+    series = []
+    for s in (obj.get('series') or [])[:MAX_CHART_SERIES]:
+        pts = []
+        for pt in (s.get('points') or [])[:MAX_CHART_POINTS] if isinstance(s, dict) else []:
+            if isinstance(pt, (list, tuple)) and len(pt) == 2 and _num(pt[0]) is not None:
+                pts.append([_num(pt[0]), _num(pt[1])])
+        if pts:
+            series.append({'name': str(s.get('name', ''))[:60], 'points': pts})
+    if not series:
+        return None
+    return {'title': str(obj.get('title', ''))[:120], 'xlabel': str(obj.get('xlabel', ''))[:60],
+            'ylabel': str(obj.get('ylabel', ''))[:60], 'xunit': str(obj.get('xunit', ''))[:12],
+            'yunit': str(obj.get('yunit', ''))[:12], 'xlog': bool(obj.get('xlog')), 'ylog': bool(obj.get('ylog')),
+            'series': series}
+
+
+def chart_dir(base):
+    """Folder with the charts of a run (``base`` = log file name without the verdict), None for a bad name."""
+    return os.path.join(config.test_logs_dir(), base + CHART_DIR_SUFFIX) if CHART_BASE.match(base or '') else None
+
+
+def chart_path(base, name):
+    d = chart_dir(base)
+    return os.path.join(d, name) if d and CHART_NAME.match(name or '') else None
 
 
 def list_logs(limit=100):
@@ -97,6 +140,7 @@ def delete_logs(name=None):
             deleted += 1
         except FileNotFoundError:
             pass
+        shutil.rmtree(chart_dir(n.rsplit('_', 1)[0]) or '', ignore_errors=True)
     return deleted
 
 
@@ -276,6 +320,12 @@ class TestRunner:
                     run.prompt = prompt
                     self._write_log(f"             ? operator prompt [{prompt['type']}]: {prompt['message']}")
                     continue
+            if line.startswith(CHART_PREFIX):
+                try:
+                    self._add_chart(run, json.loads(line[len(CHART_PREFIX):]))
+                except ValueError:
+                    self._add_output(run, line[:200])
+                continue
             if line.startswith(RESULT_PREFIX):
                 try:
                     record = json.loads(line[len(RESULT_PREFIX):])
@@ -324,6 +374,27 @@ class TestRunner:
             return
         self._write_log(f"[{record['t']:8.2f}s] {record['status']:<6} {record['name'][:40]:<40} "
                         f"{record['condition']:<28} {record['units']}".rstrip())
+
+    def _add_chart(self, run, obj):
+        """Store a chart next to the log and attach it to the last step result."""
+        chart = clean_chart(obj)
+        step = next((r for r in reversed(run.results) if r['status'] != 'SECTION'), None)
+        if chart is None or step is None or getattr(run, '_charts', 0) >= MAX_CHARTS:
+            self._add_output(run, 'chart ignored (nothing to draw, no step before it, or too many charts)')
+            return
+        run._charts = getattr(run, '_charts', 0) + 1
+        name = f"{run._charts}.json"
+        folder = self._log_base + CHART_DIR_SUFFIX
+        try:
+            os.makedirs(folder, exist_ok=True)
+            with open(os.path.join(folder, name), 'w', encoding='utf-8') as f:
+                json.dump(chart, f, ensure_ascii=False, separators=(',', ':'))
+        except OSError as e:
+            self._add_output(run, f'chart not stored: {e}')
+            return
+        step['chart'] = {'file': name, 'title': chart['title']}
+        step['chart_base'] = os.path.basename(self._log_base)
+        self._write_log(f"             # chart {name} {chart['title']}")
 
     def _add_output(self, run, line):
         if len(run.output) < MAX_OUTPUT_LINES:

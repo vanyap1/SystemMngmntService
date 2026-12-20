@@ -303,6 +303,25 @@ class TestStrategy:
 
 
     # ------------------------------------------------------------------ #
+    #  Chart attached to the last reported step (opened as a graph in the
+    #  web runner and in the log viewer). series = {"name": [(x, y), ...]}.
+    # ------------------------------------------------------------------ #
+    def attachChart(self, title: str, series, xlabel: str = "", ylabel: str = "", xlog: bool = False,
+                    ylog: bool = False, xunit: str = "", yunit: str = "") -> None:
+        """Attach an XY chart to the step that was reported last (call it right after the step).
+
+        ``series`` maps a curve name to its points [(x, y), ...] (y may be None: a gap). Keep it to a few thousand
+        points per curve. In a terminal nothing but a note is printed."""
+        curves = [{"name": str(n), "points": [[float(x), None if y is None else float(y)] for x, y in pts]}
+                  for n, pts in dict(series).items()]
+        if _RUNNER_MODE:
+            chart = {"title": title, "xlabel": xlabel, "ylabel": ylabel, "xlog": bool(xlog), "ylog": bool(ylog),
+                     "xunit": xunit, "yunit": yunit, "series": curves}
+            print("@@CHART " + json.dumps(chart, ensure_ascii=False, separators=(",", ":")), flush=True)
+        else:
+            print(f"{_CYAN}  chart: {title} ({', '.join(c['name'] for c in curves)}){_RESET}")
+
+    # ------------------------------------------------------------------ #
     #  Error / exception marker
     # ------------------------------------------------------------------ #
     def logError(self, name: str, message: str = "") -> None:

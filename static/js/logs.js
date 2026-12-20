@@ -235,7 +235,7 @@ const Logs = {
                 rows += `<tr class="lv-step s-${esc(it.status)}">
                     <td class="num faint">${idx}</td>
                     <td class="num mono small faint" title="${it.t.toFixed(2)} s from the start of the run">${(it.dt != null ? it.dt : it.t).toFixed(2)}s</td>
-                    <td><a href="#" onclick='event.preventDefault(); Logs.openStep(${esc(JSON.stringify(it.name))})' title="Analyse this step across runs">${hl(it.name)}</a></td>
+                    <td><a href="#" onclick='event.preventDefault(); Logs.openStep(${esc(JSON.stringify(it.name))})' title="Analyse this step across runs">${hl(it.name)}</a>${it.chart ? `<button class="btn-chart" onclick='ChartView.open(${esc(JSON.stringify(it.chart_base))}, ${esc(JSON.stringify(it.chart.file))})' title="${esc(it.chart.title || 'Chart')}"><i class="fa-solid fa-chart-line"></i></button>` : ''}</td>
                     <td class="mono lv-cond">${hl(it.condition)}${this.measureBar(it.condition, it.status)}</td>
                     <td class="small muted">${hl(it.units)}</td>
                     <td><span class="lg-verdict v-${esc(it.status)}">${esc(it.status)}</span></td></tr>`;

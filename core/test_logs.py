@@ -83,6 +83,11 @@ def parse_text(text):
         body = line[13:] if line.startswith(' ' * 13) else line
         if body.startswith('| '):
             items.append({'type': 'output', 'text': body[2:]})
+        elif body.startswith('# chart '):
+            file, _, title = body[8:].partition(' ')
+            last = next((x for x in reversed(items) if x['type'] == 'step'), None)
+            if last is not None and file:
+                last['chart'] = {'file': file, 'title': title.strip()}
         elif body.startswith('? operator prompt'):
             items.append({'type': 'prompt', 'text': body.split(':', 1)[1].strip() if ':' in body else body})
         elif body.startswith('> operator answer:'):
@@ -118,6 +123,10 @@ def parse(name):
     with open(path, 'r', encoding='utf-8', errors='replace') as f:
         parsed = parse_text(f.read())
     ts, script, serial, verdict = LOG_PATTERN.match(name).groups()
+    base = name.rsplit('_', 1)[0]
+    for item in parsed['items']:
+        if item.get('chart'):
+            item['chart_base'] = base
     parsed.update(name=name, script=script + '.py', serial=serial or '', verdict=verdict,
                   started=datetime.strptime(ts, '%Y%m%d_%H%M%S').timestamp(), size=st.st_size)
     _cache[name] = (st.st_mtime_ns, st.st_size, parsed)

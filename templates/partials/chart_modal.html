@@ -1,0 +1,18 @@
+<!-- Chart a test step attached (ChartView.open(base, file)); used by the Run and the Logs pages -->
+<div id="chart-overlay" class="modal-overlay chart-overlay" onclick="if (event.target === this) ChartView.close()">
+    <div class="modal-box chart-box">
+        <div class="modal-head">
+            <span class="modal-title"><i class="fa-solid fa-chart-line text-ok"></i> <span id="chart-title"></span></span>
+            <label class="check-row chart-opt"><input type="checkbox" id="chart-xlog" onchange="ChartView.setLog('x', this.checked)"> log X</label>
+            <label class="check-row chart-opt"><input type="checkbox" id="chart-ylog" onchange="ChartView.setLog('y', this.checked)"> log Y</label>
+            <button class="btn btn-ghost btn-sm" onclick="ChartView.resetZoom()" title="Reset zoom (double-click on the chart)"><i class="fa-solid fa-expand"></i></button>
+            <button class="btn btn-info btn-sm" onclick="ChartView.csv()" title="Download the points as CSV"><i class="fa-solid fa-download"></i> CSV</button>
+            <button class="modal-close" onclick="ChartView.close()">&#215;</button>
+        </div>
+        <div class="modal-body chart-body">
+            <div id="chart-wrap" class="chart-wrap"><canvas id="chart-canvas"></canvas></div>
+            <div id="chart-legend" class="chart-legend"></div>
+            <div id="chart-readout" class="chart-readout mono small muted">Drag to zoom · double-click to reset · click a name to hide / show the curve</div>
+        </div>
+    </div>
+</div>

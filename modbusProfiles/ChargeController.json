@@ -1,6 +1,6 @@
 {
  "conn": {
-  "baud": "19200",
+  "baud": "115200",
   "bytesize": "8",
   "host": "",
   "netport": "502",

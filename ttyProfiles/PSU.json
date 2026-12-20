@@ -28,9 +28,9 @@
   "parity": "N",
   "port": "/dev/ttyUSB0",
   "stopbits": "1",
-  "transport": "serial"
+  "transport": "tcp"
  },
- "eol": "lf",
+ "eol": "crlf",
  "name": "PSU",
  "note": "Voltage CH1: [[ADC:MEAS:EXT1:VOLT?1]]   Output on: [[OUTP ON]]\n",
  "order": 0,

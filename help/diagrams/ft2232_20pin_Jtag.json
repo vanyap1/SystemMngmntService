@@ -1,0 +1,257 @@
+{
+ "version": 1,
+ "title": "ft2232_20pin_Jtag",
+ "width": 700,
+ "height": 560,
+ "background": "#fafaf9",
+ "grid": 10,
+ "kinds": {
+  "pwr": {
+   "label": "power",
+   "fill": "#f6eeee",
+   "stroke": "#b08a8a",
+   "text": "#7a2e2e",
+   "dash": "",
+   "badge": "",
+   "sample": "5V",
+   "color": "#dc2626"
+  },
+  "free": {
+   "label": "free",
+   "fill": "#ffffff",
+   "stroke": "#d1d5db",
+   "text": "#9ca3af",
+   "dash": "",
+   "badge": "",
+   "sample": "FREE",
+   "color": "#9ca3af"
+  },
+  "SWD": {
+   "label": "SWD",
+   "dash": "",
+   "badge": "",
+   "sample": "SWD",
+   "base": "#0284c7",
+   "look": "light",
+   "fill": "#dceef7",
+   "stroke": "#0284c7",
+   "text": "#01496d",
+   "color": "#0284c7"
+  }
+ },
+ "items": [
+  {
+   "id": "ttykk9z",
+   "type": "text",
+   "x": 10,
+   "y": 58,
+   "text": "ft2232_20pin_Jtag",
+   "size": 32,
+   "weight": "700"
+  },
+  {
+   "id": "t6xcqxh",
+   "type": "text",
+   "x": 10,
+   "y": 78,
+   "text": "Connector pinout: pin number → signal. Double-click the connector to edit the pins.",
+   "size": 16,
+   "color": "#6b7280"
+  },
+  {
+   "id": "lukzqwm",
+   "type": "legend",
+   "x": 10,
+   "y": 100,
+   "kinds": null,
+   "style": "tags"
+  },
+  {
+   "id": "cxe7h0f",
+   "type": "conn",
+   "x": 410,
+   "y": 190,
+   "rows": 2,
+   "orient": "v",
+   "frame": true,
+   "key": "left",
+   "numbering": "zigzag",
+   "title": "J1 · Debug",
+   "subtitle": "2×5 header, 1.27 mm",
+   "numbers": true,
+   "portW": 66,
+   "fnW": 110,
+   "layout": 1,
+   "pins": {
+    "left": [
+     {
+      "n": 1,
+      "port": "Vcc",
+      "fn": "Vcc",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 2,
+      "port": "Vcc(opt)",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 3,
+      "port": "TRST",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 4,
+      "port": "GND",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 5,
+      "port": "TDI",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 6,
+      "port": "GND",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 7,
+      "port": "TMS",
+      "fn": "SWDIO",
+      "kind": "SWD",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 8,
+      "port": "GND",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 9,
+      "port": "TCLK",
+      "fn": "SWCLK",
+      "kind": "SWD",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 10,
+      "port": "GND",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 11,
+      "port": "RTCK",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 12,
+      "port": "GND",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 13,
+      "port": "TDO",
+      "fn": "SWO",
+      "kind": "SWD",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 14,
+      "port": "GND",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 15,
+      "port": "RESET",
+      "fn": "RST",
+      "kind": "SWD",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 16,
+      "port": "GND",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 17,
+      "port": "nc",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 18,
+      "port": "GND",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 19,
+      "port": "Vtg(opt)",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 20,
+      "port": "GND",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     }
+    ],
+    "right": [],
+    "top": [],
+    "bottom": []
+   },
+   "w": 76,
+   "h": 316
+  }
+ ],
+ "catalog": "connector"
+}

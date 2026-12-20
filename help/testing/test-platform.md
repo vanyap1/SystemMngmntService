@@ -144,6 +144,23 @@ except TimeoutError:
 ts.section("Measurements")
 ```
 
+### attachChart — a graph next to a step
+
+`attachChart(title, series, xlabel="", ylabel="", xlog=False, ylog=False, xunit="", yunit="")` attaches an XY chart
+to the step that was reported **last** — call it right after the step. `series` maps a curve name to its points
+`[(x, y), ...]` (`y` may be `None` = a gap). The Run page and **Tests → Logs** then show a chart button next to the
+step: the popup draws the curves (log axes switchable, hover readout, drag to zoom, click a name to hide a curve) and
+downloads the points as CSV. Keep a curve to a few thousand points (at most 6000 points and 8 curves are stored).
+
+```python
+ts.numericLimitTest("Gain at 100 Hz", gain[10], -0.5, 0.5, "dB")
+ts.attachChart("Gain", {"measured": list(zip(freqs, gain)), "limit": [(f, -3.0) for f in freqs]},
+               "frequency", "gain", xlog=True, xunit="Hz", yunit="dB")
+```
+
+The charts are stored next to the log (`testLogs/<log name>.charts/`) and are deleted with it; a log line
+`# chart <n>.json <title>` marks the step. In a terminal only a note is printed. Example: `demo_chart_test.py`.
+
 ## Sequence, finalization, Stop on fail
 
 `ts.run(steps, finalize=None)` runs `steps()`, then `finalize()`. It returns `True` if all steps ran.

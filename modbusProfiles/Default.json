@@ -1,6 +1,6 @@
 {
  "conn": {
-  "baud": "115200",
+  "baud": "9600",
   "bytesize": "8",
   "host": "",
   "netport": "502",
@@ -14,10 +14,10 @@
   {
    "addr": "1",
    "auto": true,
-   "count": "10",
+   "count": "2",
    "cycle": true,
    "fmt": "s16",
-   "fn": "6",
+   "fn": "1",
    "name": "unit 1",
    "note": "",
    "unit": "1",

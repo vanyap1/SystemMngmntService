@@ -1,0 +1,132 @@
+[
+ {
+  "defect": "golden",
+  "T1": false,
+  "T2": false,
+  "T3": false,
+  "T4": false,
+  "T5": false,
+  "T6": false,
+  "T7": false
+ },
+ {
+  "defect": "L1 2.2 uH (wrong part)",
+  "T1": false,
+  "T2": false,
+  "T3": true,
+  "T4": false,
+  "T5": false,
+  "T6": false,
+  "T7": false
+ },
+ {
+  "defect": "L1 low Isat (3 A)",
+  "T1": false,
+  "T2": false,
+  "T3": false,
+  "T4": false,
+  "T5": true,
+  "T6": false,
+  "T7": false
+ },
+ {
+  "defect": "C1 missing",
+  "T1": false,
+  "T2": true,
+  "T3": true,
+  "T4": true,
+  "T5": true,
+  "T6": true,
+  "T7": false
+ },
+ {
+  "defect": "C5 missing",
+  "T1": false,
+  "T2": true,
+  "T3": false,
+  "T4": true,
+  "T5": true,
+  "T6": true,
+  "T7": false
+ },
+ {
+  "defect": "C2 missing",
+  "T1": false,
+  "T2": false,
+  "T3": true,
+  "T4": false,
+  "T5": false,
+  "T6": false,
+  "T7": false
+ },
+ {
+  "defect": "C4 missing",
+  "T1": false,
+  "T2": false,
+  "T3": false,
+  "T4": false,
+  "T5": false,
+  "T6": false,
+  "T7": false
+ },
+ {
+  "defect": "C1 high ESR (0.5 ohm)",
+  "T1": false,
+  "T2": true,
+  "T3": true,
+  "T4": false,
+  "T5": false,
+  "T6": false,
+  "T7": false
+ },
+ {
+  "defect": "FB1 wrong part (Lw 1 uH)",
+  "T1": false,
+  "T2": true,
+  "T3": true,
+  "T4": false,
+  "T5": false,
+  "T6": false,
+  "T7": false
+ },
+ {
+  "defect": "FB1 phasing reversed",
+  "T1": false,
+  "T2": false,
+  "T3": false,
+  "T4": false,
+  "T5": false,
+  "T6": true,
+  "T7": false
+ },
+ {
+  "defect": "Electrolytic reversed (2 mA @ 2 V)",
+  "T1": false,
+  "T2": false,
+  "T3": false,
+  "T4": true,
+  "T5": false,
+  "T6": false,
+  "T7": true
+ },
+ {
+  "defect": "Output short / P-GND bridge",
+  "T1": true,
+  "T2": true,
+  "T3": true,
+  "T4": true,
+  "T5": true,
+  "T6": true,
+  "T7": true
+ },
+ {
+  "defect": "High leakage cap (200 \u00b5A @ 12 V)",
+  "T1": false,
+  "T2": false,
+  "T3": false,
+  "T4": false,
+  "T5": false,
+  "T6": false,
+  "T7": true
+ }
+]
