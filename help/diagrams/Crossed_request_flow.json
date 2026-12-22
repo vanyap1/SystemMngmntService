@@ -1,0 +1,298 @@
+{
+ "version": 1,
+ "title": "Request flow: browser, driver and SCPI",
+ "width": 1580,
+ "height": 636,
+ "background": "#ffffff",
+ "grid": 10,
+ "catalog": "diagram",
+ "kinds": {},
+ "items": [
+  {
+   "id": "br",
+   "type": "block",
+   "x": 40,
+   "y": 70,
+   "w": 280,
+   "h": 126,
+   "title": "Browser (manual tests)",
+   "lines": [
+    "GET /  and  /pages/*.js",
+    "GET /command?cmd=<command>",
+    "HTTP port 80"
+   ],
+   "style": "light"
+  },
+  {
+   "id": "drv",
+   "type": "block",
+   "x": 40,
+   "y": 250,
+   "w": 280,
+   "h": 126,
+   "title": "Gate driver / scripts",
+   "lines": [
+    "CrossEdIV, nc, any TCP client",
+    "one text line per command",
+    "TCP port 8080 (SCPI)"
+   ],
+   "style": "accent"
+  },
+  {
+   "id": "net",
+   "type": "block",
+   "x": 400,
+   "y": 120,
+   "w": 300,
+   "h": 166,
+   "title": "NetworkHandler",
+   "lines": [
+    "W5500, 8 sockets",
+    "HTTP :80 -> findAsset():",
+    "   gzip web assets from flash",
+    "/command?cmd=  -> commandProcessor",
+    "SCPI :8080 line -> commandProcessor"
+   ],
+   "style": "light"
+  },
+  {
+   "id": "cp",
+   "type": "block",
+   "x": 780,
+   "y": 150,
+   "w": 260,
+   "h": 106,
+   "title": "commandProcessor(request)",
+   "lines": [
+    "looks the command up",
+    "in two tables"
+   ],
+   "style": "dark"
+  },
+  {
+   "id": "t1",
+   "type": "block",
+   "x": 1120,
+   "y": 40,
+   "w": 340,
+   "h": 126,
+   "title": "1. targetCommands",
+   "lines": [
+    "target.cpp, of the running target",
+    "may override a common command",
+    "first match wins"
+   ],
+   "style": "accent"
+  },
+  {
+   "id": "t2",
+   "type": "block",
+   "x": 1120,
+   "y": 220,
+   "w": 340,
+   "h": 126,
+   "title": "2. commonCommands",
+   "lines": [
+    "CommandProcessor.cpp",
+    "EXACT (\"X?\") before PREFIX (\"X\")",
+    "first match wins"
+   ],
+   "style": "light"
+  },
+  {
+   "id": "lock",
+   "type": "block",
+   "x": 780,
+   "y": 330,
+   "w": 260,
+   "h": 106,
+   "title": "LOCKED command?",
+   "lines": [
+    "targetLocked() == true",
+    "ERR: SYSTEM_LOCKED! Hardware issue"
+   ],
+   "style": "note"
+  },
+  {
+   "id": "nm",
+   "type": "block",
+   "x": 780,
+   "y": 470,
+   "w": 260,
+   "h": 106,
+   "title": "No match",
+   "lines": [
+    "ERROR: Undefined command"
+   ],
+   "style": "note"
+  },
+  {
+   "id": "ans",
+   "type": "block",
+   "x": 1120,
+   "y": 400,
+   "w": 340,
+   "h": 106,
+   "title": "handler(args) -> String",
+   "lines": [
+    "HTTP body  /  TCP answer line"
+   ],
+   "style": "dark"
+  },
+  {
+   "id": "w5",
+   "type": "wire",
+   "route": "ortho",
+   "arrow": "end",
+   "from": {
+    "id": "br",
+    "side": "right",
+    "t": 0.5
+   },
+   "to": {
+    "id": "net",
+    "side": "left",
+    "t": 0.25
+   }
+  },
+  {
+   "id": "w6",
+   "type": "wire",
+   "route": "ortho",
+   "arrow": "end",
+   "from": {
+    "id": "drv",
+    "side": "right",
+    "t": 0.5
+   },
+   "to": {
+    "id": "net",
+    "side": "left",
+    "t": 0.75
+   }
+  },
+  {
+   "id": "w7",
+   "type": "wire",
+   "route": "ortho",
+   "arrow": "end",
+   "from": {
+    "id": "net",
+    "side": "right",
+    "t": 0.5
+   },
+   "to": {
+    "id": "cp",
+    "side": "left",
+    "t": 0.5
+   }
+  },
+  {
+   "id": "w8",
+   "type": "wire",
+   "route": "ortho",
+   "arrow": "end",
+   "from": {
+    "id": "cp",
+    "side": "right",
+    "t": 0.5
+   },
+   "to": {
+    "id": "t1",
+    "side": "left",
+    "t": 0.5
+   }
+  },
+  {
+   "id": "w9",
+   "type": "wire",
+   "route": "ortho",
+   "arrow": "end",
+   "from": {
+    "id": "cp",
+    "side": "right",
+    "t": 0.5
+   },
+   "to": {
+    "id": "t2",
+    "side": "left",
+    "t": 0.5
+   }
+  },
+  {
+   "id": "w10",
+   "type": "wire",
+   "route": "ortho",
+   "arrow": "end",
+   "from": {
+    "id": "cp",
+    "side": "bottom",
+    "t": 0.5
+   },
+   "to": {
+    "id": "lock",
+    "side": "top",
+    "t": 0.5
+   }
+  },
+  {
+   "id": "w11",
+   "type": "wire",
+   "route": "ortho",
+   "arrow": "end",
+   "from": {
+    "id": "t2",
+    "side": "bottom",
+    "t": 0.5
+   },
+   "to": {
+    "id": "ans",
+    "side": "top",
+    "t": 0.5
+   }
+  },
+  {
+   "id": "w12",
+   "type": "wire",
+   "route": "ortho",
+   "arrow": "end",
+   "from": {
+    "id": "t1",
+    "side": "right",
+    "t": 0.5
+   },
+   "to": {
+    "id": "ans",
+    "side": "right",
+    "t": 0.5
+   },
+   "via": [
+    [
+     1510,
+     95
+    ],
+    [
+     1510,
+     440
+    ]
+   ]
+  },
+  {
+   "id": "w13",
+   "type": "wire",
+   "route": "ortho",
+   "arrow": "end",
+   "from": {
+    "id": "lock",
+    "side": "bottom",
+    "t": 0.5
+   },
+   "to": {
+    "id": "nm",
+    "side": "top",
+    "t": 0.5
+   },
+   "label": "no match"
+  }
+ ]
+}

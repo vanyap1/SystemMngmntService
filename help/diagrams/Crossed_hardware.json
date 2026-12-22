@@ -1,0 +1,322 @@
+{
+ "version": 1,
+ "title": "Hardware: controller board and carriers",
+ "width": 1600,
+ "height": 620,
+ "background": "#ffffff",
+ "grid": 10,
+ "catalog": "diagram",
+ "kinds": {},
+ "items": [
+  {
+   "id": "box",
+   "type": "block",
+   "x": 250,
+   "y": 60,
+   "w": 700,
+   "h": 470,
+   "title": "Controller board (the same for all targets)",
+   "lines": [],
+   "style": "light",
+   "fill": "#f5f5f4",
+   "stroke": "#9ca3af",
+   "dashed": true,
+   "titleColor": "#374151"
+  },
+  {
+   "id": "eth",
+   "type": "block",
+   "x": 30,
+   "y": 250,
+   "w": 170,
+   "h": 106,
+   "title": "Ethernet",
+   "lines": [
+    "10/100 Mbps",
+    "LAN"
+   ],
+   "style": "accent",
+   "align": "center"
+  },
+  {
+   "id": "w5500",
+   "type": "block",
+   "x": 280,
+   "y": 110,
+   "w": 240,
+   "h": 106,
+   "title": "W5500",
+   "lines": [
+    "HTTP :80",
+    "SCPI :8080"
+   ],
+   "style": "light"
+  },
+  {
+   "id": "mcu",
+   "type": "block",
+   "x": 600,
+   "y": 110,
+   "w": 320,
+   "h": 126,
+   "title": "SAMD21G18A",
+   "lines": [
+    "ARM Cortex-M0+, 48 MHz",
+    "Arduino framework",
+    "hardware WDT 8 s"
+   ],
+   "style": "dark"
+  },
+  {
+   "id": "nor",
+   "type": "block",
+   "x": 650,
+   "y": 290,
+   "w": 270,
+   "h": 166,
+   "title": "25Q NOR flash (SPI)",
+   "lines": [
+    "0x000000 config",
+    "0x001000 EXT_IO",
+    "0x002000 event log",
+    "0x00F000 FW info  /  0x010000 FW image",
+    "OTA: HTTP / TCP -> flash -> apply"
+   ],
+   "style": "light"
+  },
+  {
+   "id": "i2c",
+   "type": "block",
+   "x": 280,
+   "y": 290,
+   "w": 290,
+   "h": 166,
+   "title": "External I2C bus",
+   "lines": [
+    "EXT1 / EXT2: ADS1115 | INA228",
+    "EXT_IO: TCA9535 x 8",
+    "raw I2C: SOUR:I2C:*",
+    "not on the setup target"
+   ],
+   "style": "light"
+  },
+  {
+   "id": "conn",
+   "type": "block",
+   "x": 1010,
+   "y": 250,
+   "w": 160,
+   "h": 106,
+   "title": "Carrier connector",
+   "lines": [
+    "power, pins, I2C_SEL"
+   ],
+   "style": "accent",
+   "align": "center"
+  },
+  {
+   "id": "c1",
+   "type": "block",
+   "x": 1250,
+   "y": 40,
+   "w": 300,
+   "h": 126,
+   "title": "psu",
+   "lines": [
+    "2 x XY6020L (Modbus)",
+    "onboard DMM (ADS1115)",
+    "192.168.1.91"
+   ],
+   "style": "light"
+  },
+  {
+   "id": "c2",
+   "type": "block",
+   "x": 1250,
+   "y": 190,
+   "w": 300,
+   "h": 126,
+   "title": "lanswitch",
+   "lines": [
+    "4 LAN relays",
+    "all open at power-up",
+    "192.168.1.92"
+   ],
+   "style": "light"
+  },
+  {
+   "id": "c3",
+   "type": "block",
+   "x": 1250,
+   "y": 340,
+   "w": 300,
+   "h": 126,
+   "title": "mux",
+   "lines": [
+    "3 x 74HC595, 10 channels",
+    "+ 3 PA bits",
+    "192.168.1.93"
+   ],
+   "style": "light"
+  },
+  {
+   "id": "c4",
+   "type": "block",
+   "x": 1250,
+   "y": 490,
+   "w": 300,
+   "h": 126,
+   "title": "setup",
+   "lines": [
+    "drives nothing",
+    "safe on any carrier",
+    "192.168.1.94"
+   ],
+   "style": "note"
+  },
+  {
+   "id": "w14",
+   "type": "wire",
+   "route": "ortho",
+   "arrow": "end",
+   "from": {
+    "id": "eth",
+    "side": "right",
+    "t": 0.5
+   },
+   "to": {
+    "id": "w5500",
+    "side": "left",
+    "t": 0.5
+   }
+  },
+  {
+   "id": "w15",
+   "type": "wire",
+   "route": "ortho",
+   "arrow": "end",
+   "from": {
+    "id": "w5500",
+    "side": "right",
+    "t": 0.5
+   },
+   "to": {
+    "id": "mcu",
+    "side": "left",
+    "t": 0.5
+   }
+  },
+  {
+   "id": "w16",
+   "type": "wire",
+   "route": "ortho",
+   "arrow": "both",
+   "from": {
+    "id": "mcu",
+    "side": "bottom",
+    "t": 0.7
+   },
+   "to": {
+    "id": "nor",
+    "side": "top",
+    "t": 0.5
+   }
+  },
+  {
+   "id": "w17",
+   "type": "wire",
+   "route": "ortho",
+   "arrow": "both",
+   "from": {
+    "id": "mcu",
+    "side": "bottom",
+    "t": 0.07
+   },
+   "to": {
+    "id": "i2c",
+    "side": "right",
+    "t": 0.5
+   }
+  },
+  {
+   "id": "w18",
+   "type": "wire",
+   "route": "ortho",
+   "arrow": "both",
+   "from": {
+    "id": "mcu",
+    "side": "right",
+    "t": 0.5
+   },
+   "to": {
+    "id": "conn",
+    "side": "top",
+    "t": 0.5
+   }
+  },
+  {
+   "id": "w19",
+   "type": "wire",
+   "route": "ortho",
+   "arrow": "both",
+   "from": {
+    "id": "conn",
+    "side": "right",
+    "t": 0.5
+   },
+   "to": {
+    "id": "c1",
+    "side": "left",
+    "t": 0.5
+   }
+  },
+  {
+   "id": "w20",
+   "type": "wire",
+   "route": "ortho",
+   "arrow": "both",
+   "from": {
+    "id": "conn",
+    "side": "right",
+    "t": 0.5
+   },
+   "to": {
+    "id": "c2",
+    "side": "left",
+    "t": 0.5
+   }
+  },
+  {
+   "id": "w21",
+   "type": "wire",
+   "route": "ortho",
+   "arrow": "both",
+   "from": {
+    "id": "conn",
+    "side": "right",
+    "t": 0.5
+   },
+   "to": {
+    "id": "c3",
+    "side": "left",
+    "t": 0.5
+   }
+  },
+  {
+   "id": "w22",
+   "type": "wire",
+   "route": "ortho",
+   "arrow": "both",
+   "from": {
+    "id": "conn",
+    "side": "right",
+    "t": 0.5
+   },
+   "to": {
+    "id": "c4",
+    "side": "left",
+    "t": 0.5
+   }
+  }
+ ]
+}

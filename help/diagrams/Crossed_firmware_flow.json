@@ -1,0 +1,151 @@
+{
+ "version": 1,
+ "title": "Firmware start-up and main loop",
+ "width": 1000,
+ "height": 794,
+ "background": "#ffffff",
+ "grid": 10,
+ "catalog": "diagram",
+ "kinds": {},
+ "items": [
+  {
+   "id": "b1",
+   "type": "block",
+   "x": 200,
+   "y": 30,
+   "w": 600,
+   "h": 52,
+   "title": "Power-up / reset",
+   "lines": [],
+   "style": "accent",
+   "align": "center"
+  },
+  {
+   "id": "b2",
+   "type": "block",
+   "x": 200,
+   "y": 122,
+   "w": 600,
+   "h": 86,
+   "title": "setup(): wdtEnable()",
+   "lines": [
+    "Hardware watchdog 8 s, started first"
+   ],
+   "style": "light",
+   "align": "center"
+  },
+  {
+   "id": "b3",
+   "type": "block",
+   "x": 200,
+   "y": 236,
+   "w": 600,
+   "h": 206,
+   "title": "commandProcessorInit()",
+   "lines": [
+    "`targetEarlyInit()  -  carrier pins to a safe state",
+    "NOR flash + event log  -  EV_BOOT (reset cause)",
+    "Load SystemSetup: blank / bad CRC -> factory defaults;",
+    "  config of another target -> takeOverConfig()",
+    "USR button held?  -> default IP / MAC of this target",
+    "I2C + EXT1 / EXT2 + EXT_IO  (only if TARGET_HAS_EXT_BUS)",
+    "`targetInit()"
+   ],
+   "style": "light"
+  },
+  {
+   "id": "b4",
+   "type": "block",
+   "x": 200,
+   "y": 482,
+   "w": 600,
+   "h": 86,
+   "title": "setupNetwork()",
+   "lines": [
+    "W5500, HTTP :80, SCPI :8080"
+   ],
+   "style": "light",
+   "align": "center"
+  },
+  {
+   "id": "b5",
+   "type": "block",
+   "x": 200,
+   "y": 608,
+   "w": 600,
+   "h": 146,
+   "title": "loop()  - repeats forever",
+   "lines": [
+    "wdtFeed()",
+    "acceptNewClients(HTTP) / acceptNewClients(SCPI)",
+    "handleClients()  ->  commandProcessor(text)",
+    "mainLoop(): every 500 ms targetTick(), I2C polls, delayed RESTART"
+   ],
+   "style": "dark"
+  },
+  {
+   "id": "w1",
+   "type": "wire",
+   "route": "ortho",
+   "arrow": "end",
+   "from": {
+    "id": "b1",
+    "side": "bottom",
+    "t": 0.5
+   },
+   "to": {
+    "id": "b2",
+    "side": "top",
+    "t": 0.5
+   }
+  },
+  {
+   "id": "w2",
+   "type": "wire",
+   "route": "ortho",
+   "arrow": "end",
+   "from": {
+    "id": "b2",
+    "side": "bottom",
+    "t": 0.5
+   },
+   "to": {
+    "id": "b3",
+    "side": "top",
+    "t": 0.5
+   }
+  },
+  {
+   "id": "w3",
+   "type": "wire",
+   "route": "ortho",
+   "arrow": "end",
+   "from": {
+    "id": "b3",
+    "side": "bottom",
+    "t": 0.5
+   },
+   "to": {
+    "id": "b4",
+    "side": "top",
+    "t": 0.5
+   }
+  },
+  {
+   "id": "w4",
+   "type": "wire",
+   "route": "ortho",
+   "arrow": "end",
+   "from": {
+    "id": "b4",
+    "side": "bottom",
+    "t": 0.5
+   },
+   "to": {
+    "id": "b5",
+    "side": "top",
+    "t": 0.5
+   }
+  }
+ ]
+}
