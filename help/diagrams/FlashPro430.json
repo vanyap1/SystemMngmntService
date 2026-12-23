@@ -1,0 +1,483 @@
+{
+ "version": 1,
+ "title": "FlashPro430",
+ "width": 2500,
+ "height": 2300,
+ "background": "#fafaf9",
+ "grid": 10,
+ "kinds": {
+  "pwr": {
+   "label": "power",
+   "fill": "#f6eeee",
+   "stroke": "#b08a8a",
+   "text": "#7a2e2e",
+   "dash": "",
+   "badge": "",
+   "sample": "5V",
+   "color": "#dc2626"
+  },
+  "free": {
+   "label": "free",
+   "fill": "#ffffff",
+   "stroke": "#d1d5db",
+   "text": "#9ca3af",
+   "dash": "",
+   "badge": "",
+   "sample": "FREE",
+   "color": "#9ca3af"
+  },
+  "IO": {
+   "label": "IO",
+   "dash": "",
+   "badge": "",
+   "sample": "IO",
+   "base": "#0284c7",
+   "look": "light",
+   "fill": "#dceef7",
+   "stroke": "#0284c7",
+   "text": "#01496d",
+   "color": "#0284c7"
+  }
+ },
+ "items": [
+  {
+   "type": "image",
+   "src": "aac630f85ce4f6c5.png",
+   "x": 1610,
+   "y": 340,
+   "w": 681,
+   "h": 228,
+   "opacity": 100,
+   "nat": [
+    681,
+    228
+   ],
+   "id": "i8zp3la"
+  },
+  {
+   "type": "image",
+   "src": "bf5e7ac670fe395b.png",
+   "x": 230,
+   "y": 629.6582278481014,
+   "w": 1220,
+   "h": 1127.3417721518986,
+   "opacity": 100,
+   "nat": [
+    711,
+    657
+   ],
+   "id": "i8tqj2w"
+  },
+  {
+   "type": "image",
+   "src": "d41a2491bb0e29e9.png",
+   "x": 1560,
+   "y": 728.4512428298278,
+   "w": 810,
+   "h": 1163.1166347992355,
+   "opacity": 100,
+   "nat": [
+    523,
+    751
+   ],
+   "id": "iwt6nhc"
+  },
+  {
+   "type": "image",
+   "src": "4f66a4179b82b30c.png",
+   "x": 680,
+   "y": 270,
+   "w": 237,
+   "h": 117,
+   "opacity": 100,
+   "nat": [
+    237,
+    117
+   ],
+   "id": "ii7yipd"
+  },
+  {
+   "id": "tatt73r",
+   "type": "text",
+   "x": 60,
+   "y": 68,
+   "text": "FlashPro430",
+   "size": 32,
+   "weight": "700"
+  },
+  {
+   "id": "tu6j3l1",
+   "type": "text",
+   "x": 60,
+   "y": 98,
+   "text": "Pinout: port → function · grey = free / alternative functions",
+   "size": 16,
+   "color": "#6b7280"
+  },
+  {
+   "id": "l26fnw3",
+   "type": "legend",
+   "x": 60,
+   "y": 140,
+   "kinds": null,
+   "style": "tags"
+  },
+  {
+   "type": "conn",
+   "x": 250,
+   "y": 250,
+   "rows": 2,
+   "orient": "v",
+   "frame": true,
+   "key": "left",
+   "numbering": "zigzag",
+   "title": "J1",
+   "subtitle": "connector",
+   "numbers": true,
+   "portW": 66,
+   "fnW": 110,
+   "layout": 1,
+   "pins": {
+    "left": [
+     {
+      "n": 1,
+      "port": "TDO1",
+      "fn": "PA5",
+      "kind": "IO",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 2,
+      "port": "Vcc/sense",
+      "fn": "USB 5V",
+      "kind": "pwr",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 3,
+      "port": "TDI",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 4,
+      "port": "Vcc sense",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 5,
+      "port": "TMS",
+      "fn": "PD7",
+      "kind": "IO",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 6,
+      "port": "TDO2",
+      "fn": "PA4",
+      "kind": "IO",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 7,
+      "port": "TCK",
+      "fn": "",
+      "kind": "free",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 8,
+      "port": "Test",
+      "fn": "PD6",
+      "kind": "IO",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 9,
+      "port": "GND",
+      "fn": "GND",
+      "kind": "pwr",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 10,
+      "port": "TDO3",
+      "fn": "PA3",
+      "kind": "IO",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 11,
+      "port": "RST",
+      "fn": "PB2",
+      "kind": "IO",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 12,
+      "port": "TDO4",
+      "fn": "PA2",
+      "kind": "IO",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 13,
+      "port": "TDO6",
+      "fn": "PA1",
+      "kind": "IO",
+      "badge": "",
+      "note": ""
+     },
+     {
+      "n": 14,
+      "port": "TDO5",
+      "fn": "PA0",
+      "kind": "IO",
+      "badge": "",
+      "note": ""
+     }
+    ],
+    "right": [],
+    "top": [],
+    "bottom": []
+   },
+   "w": 76,
+   "h": 226,
+   "id": "c7bnf5r"
+  },
+  {
+   "type": "callout",
+   "x": 70,
+   "y": 1010,
+   "text": "PC0",
+   "size": 14,
+   "color": "#dc2626",
+   "fill": "#eef0f3",
+   "tx": 340,
+   "ty": 1100,
+   "arrow": true,
+   "marker": "ring",
+   "id": "cskx4ju"
+  },
+  {
+   "type": "callout",
+   "x": 70,
+   "y": 970,
+   "text": "PC3",
+   "size": 14,
+   "color": "#dc2626",
+   "fill": "#eef0f3",
+   "tx": 450,
+   "ty": 1100,
+   "arrow": true,
+   "marker": "ring",
+   "id": "cq8cslv"
+  },
+  {
+   "type": "callout",
+   "x": 70,
+   "y": 930,
+   "text": "PC4",
+   "size": 14,
+   "color": "#dc2626",
+   "fill": "#eef0f3",
+   "tx": 540,
+   "ty": 1090,
+   "arrow": true,
+   "marker": "ring",
+   "id": "coo2mm0"
+  },
+  {
+   "type": "callout",
+   "x": 70,
+   "y": 890,
+   "text": "PC1",
+   "size": 14,
+   "color": "#dc2626",
+   "fill": "#eef0f3",
+   "tx": 640,
+   "ty": 1090,
+   "arrow": true,
+   "marker": "ring",
+   "id": "c0dou6y"
+  },
+  {
+   "type": "callout",
+   "x": 70,
+   "y": 850,
+   "text": "PC2",
+   "size": 14,
+   "color": "#dc2626",
+   "fill": "#eef0f3",
+   "tx": 750,
+   "ty": 1090,
+   "arrow": true,
+   "marker": "ring",
+   "id": "cv0rcoj"
+  },
+  {
+   "type": "callout",
+   "x": 70,
+   "y": 810,
+   "text": "PC5",
+   "size": 14,
+   "color": "#dc2626",
+   "fill": "#eef0f3",
+   "tx": 850,
+   "ty": 1100,
+   "arrow": true,
+   "marker": "ring",
+   "id": "cr66edm"
+  },
+  {
+   "type": "callout",
+   "x": 70,
+   "y": 770,
+   "text": "PB3",
+   "size": 14,
+   "color": "#dc2626",
+   "fill": "#eef0f3",
+   "tx": 960,
+   "ty": 1100,
+   "arrow": true,
+   "marker": "ring",
+   "id": "chppvma"
+  },
+  {
+   "type": "callout",
+   "x": 70,
+   "y": 730,
+   "text": "PC5",
+   "size": 14,
+   "color": "#d97706",
+   "fill": "#eef0f3",
+   "tx": 1050,
+   "ty": 1100,
+   "arrow": true,
+   "marker": "ring",
+   "id": "czc64tm"
+  },
+  {
+   "type": "callout",
+   "x": 70,
+   "y": 690,
+   "text": "PC7",
+   "size": 14,
+   "color": "#dc2626",
+   "fill": "#eef0f3",
+   "tx": 1150,
+   "ty": 1090,
+   "arrow": true,
+   "marker": "ring",
+   "id": "c8cqn7f"
+  },
+  {
+   "type": "callout",
+   "x": 70,
+   "y": 650,
+   "text": "PC6",
+   "size": 14,
+   "color": "#dc2626",
+   "fill": "#eef0f3",
+   "tx": 1230,
+   "ty": 1090,
+   "arrow": true,
+   "marker": "ring",
+   "id": "cgo639g"
+  },
+  {
+   "type": "callout",
+   "x": 70,
+   "y": 610,
+   "text": "PC5",
+   "size": 14,
+   "color": "#d97706",
+   "fill": "#eef0f3",
+   "tx": 1350,
+   "ty": 1100,
+   "arrow": true,
+   "marker": "ring",
+   "id": "cvdtpy2"
+  },
+  {
+   "type": "callout",
+   "x": 2350,
+   "y": 500,
+   "text": "PB7",
+   "size": 14,
+   "color": "#dc2626",
+   "fill": "#eef0f3",
+   "tx": 2290,
+   "ty": 510,
+   "arrow": true,
+   "marker": "ring",
+   "id": "cglvz4n"
+  },
+  {
+   "type": "callout",
+   "x": 2350,
+   "y": 470,
+   "text": "PB6",
+   "size": 14,
+   "color": "#dc2626",
+   "fill": "#eef0f3",
+   "tx": 2290,
+   "ty": 480,
+   "arrow": true,
+   "marker": "ring",
+   "id": "cjmssoc"
+  },
+  {
+   "type": "callout",
+   "x": 2350,
+   "y": 440,
+   "text": "PB5",
+   "size": 14,
+   "color": "#dc2626",
+   "fill": "#eef0f3",
+   "tx": 2290,
+   "ty": 450,
+   "arrow": true,
+   "marker": "ring",
+   "id": "c97v5nc"
+  },
+  {
+   "type": "text",
+   "x": 1210,
+   "y": 230,
+   "text": "VTG EN - PD2, PD3",
+   "size": 24,
+   "color": "#1f2937",
+   "id": "tucqiuf"
+  },
+  {
+   "type": "callout",
+   "x": 1520,
+   "y": 410,
+   "text": "PB4",
+   "size": 14,
+   "color": "#dc2626",
+   "fill": "#eef0f3",
+   "tx": 1610,
+   "ty": 420,
+   "arrow": true,
+   "marker": "ring",
+   "id": "ctsbcm4"
+  }
+ ]
+}
